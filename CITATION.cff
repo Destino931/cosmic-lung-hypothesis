@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "Please cite the v2.3 manuscript when using this project in research or discussion."
+title: "The Cosmic Lung Hypothesis: A Minimal Covariant Two-Sector Scalar-Fluid Model, Stability Analysis, and Structural No-Go Results"
+authors:
+  - family-names: Mugnos
+    given-names: Angelo Daniele
+authors-note: "Developed with assistance from AI tools."
+version: "2.3"
+date-released: 2026-12-07
+type: article
+abstract: >-
+  An exploratory covariant effective field theory with a k-essence scalar
+  coupled with opposite conformal charges to two pressureless matter sectors.
+  The manuscript derives the field and continuity equations, studies local
+  stability, and identifies limitations concerning bounces, black-hole
+  transitions and a second spacetime.
