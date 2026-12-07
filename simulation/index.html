@@ -261,7 +261,7 @@ select{width:100%;background:#0a1726;border:1px solid var(--line);border-radius:
     </div>
     <div class="evolution-bar" aria-label="Live gravitational evolution diagnostics">
       <div class="evolution-stat"><span>LIVE STAR TRACERS</span><strong id="evoStarCount">720</strong><small>Leapfrog-integrated gravitating tracers</small></div>
-      <div class="evolution-stat"><span>GRAVITY SOLVER</span><strong id="evoSolver">3 galaxy cores + stellar tracers</strong><small>Barnes–Hut stellar self-gravity · softened galaxy potentials · adaptive substeps</small></div>
+      <div class="evolution-stat"><span>GRAVITY SOLVER</span><strong id="evoSolver">3 galaxy cores + stellar tracers</strong><small>Barnes–Hut stellar self-gravity · reusable solver buffers · softened galaxy potentials</small></div>
       <div class="evolution-stat"><span>GALAXY ENCOUNTERS</span><strong id="evoEncounter">No close encounter</strong><small id="evoEncounterNote">Tidal interaction evolves continuously</small></div>
       <div class="evolution-stat"><span>INTEGRATION TIME</span><strong id="evoTime">0.00 model units</strong><small id="evoStepNote">Velocity-Verlet / leapfrog integration</small></div>
     </div>
@@ -1307,22 +1307,30 @@ try{
  // Each tracer represents a stellar population parcel, not a literal star.
  const BH_THETA=.62,STAR_MASS=.00045,STAR_SOFTENING=.16,GRAVITY=.8;
  let treeNodeCount=0,capturedStars=0,treeLastBuildMs=0;
+ // Persistent workspaces reduce short-lived allocations in the hot physics loop.
+ const stellarAccel=new Float64Array(maxStellarCount*3),accelScratch=new Float64Array(3);
+ const treeNodePool=[];let treeNodeUsed=0;
+ function acquireTreeNode(){
+  let node=treeNodePool[treeNodeUsed];
+  if(!node){node={children:[],ids:null};treeNodePool.push(node);}
+  treeNodeUsed++;node.children.length=0;node.ids=null;return node;
+ }
  function buildBarnesHut(){
   const ids=[];for(let i=0;i<stellarCount;i++)if(stellarAlive[i])ids.push(i);
-  if(!ids.length)return null;
+  if(!ids.length){treeNodeCount=0;return null;}
   let minX=Infinity,minY=Infinity,minZ=Infinity,maxX=-Infinity,maxY=-Infinity,maxZ=-Infinity;
   for(const i of ids){const k=i*3,x=stellarPos[k],y=stellarPos[k+1],z=stellarPos[k+2];minX=Math.min(minX,x);minY=Math.min(minY,y);minZ=Math.min(minZ,z);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);maxZ=Math.max(maxZ,z);}
   const half=Math.max(maxX-minX,maxY-minY,maxZ-minZ,1)*.50001+.001;
-  const cx=(minX+maxX)/2,cy=(minY+maxY)/2,cz=(minZ+maxZ)/2;treeNodeCount=0;
+  const cx=(minX+maxX)/2,cy=(minY+maxY)/2,cz=(minZ+maxZ)/2;treeNodeUsed=0;
   function makeNode(list,x,y,z,h,depth){
-   const node={x,y,z,h,m:list.length*STAR_MASS,cx:0,cy:0,cz:0,children:null,ids:null};treeNodeCount++;
+   const node=acquireTreeNode();node.x=x;node.y=y;node.z=z;node.h=h;node.m=list.length*STAR_MASS;node.cx=0;node.cy=0;node.cz=0;treeNodeCount++;
    if(list.length<=8||depth>=18||h<STAR_SOFTENING*.35){
     node.ids=list;for(const i of list){const k=i*3;node.cx+=stellarPos[k];node.cy+=stellarPos[k+1];node.cz+=stellarPos[k+2];}
     const n=Math.max(1,list.length);node.cx/=n;node.cy/=n;node.cz/=n;return node;
    }
-   const bins=Array.from({length:8},()=>[]);
+   const bins=[[],[],[],[],[],[],[],[]];
    for(const i of list){const k=i*3,oct=(stellarPos[k]>=x?1:0)|(stellarPos[k+1]>=y?2:0)|(stellarPos[k+2]>=z?4:0);bins[oct].push(i);}
-   node.children=[];let total=0;
+   let total=0;
    for(let o=0;o<8;o++)if(bins[o].length){const child=makeNode(bins[o],x+((o&1)?h/2:-h/2),y+((o&2)?h/2:-h/2),z+((o&4)?h/2:-h/2),h/2,depth+1);node.children.push(child);node.cx+=child.cx*child.m;node.cy+=child.cy*child.m;node.cz+=child.cz*child.m;total+=child.m;}
    if(total){node.cx/=total;node.cy/=total;node.cz/=total;}return node;
   }
@@ -1332,43 +1340,42 @@ try{
   if(!node||!node.m)return;
   const dx=node.cx-x,dy=node.cy-y,dz=node.cz-z,d2=dx*dx+dy*dy+dz*dz+STAR_SOFTENING*STAR_SOFTENING,d=Math.sqrt(d2);
   if(node.ids){
-   for(const j of node.ids){if(j===index)continue;const q=j*3,rx=stellarPos[q]-x,ry=stellarPos[q+1]-y,rz=stellarPos[q+2]-z,inv=GRAVITY*STAR_MASS/Math.pow(rx*rx+ry*ry+rz*rz+STAR_SOFTENING*STAR_SOFTENING,1.5);out[0]+=rx*inv;out[1]+=ry*inv;out[2]+=rz*inv;}
+   for(const j of node.ids){if(j===index)continue;const q=j*3,rx=stellarPos[q]-x,ry=stellarPos[q+1]-y,rz=stellarPos[q+2]-z,r2=rx*rx+ry*ry+rz*rz+STAR_SOFTENING*STAR_SOFTENING,inv=GRAVITY*STAR_MASS/(r2*Math.sqrt(r2));out[0]+=rx*inv;out[1]+=ry*inv;out[2]+=rz*inv;}
    return;
   }
   const contains=Math.abs(x-node.x)<=node.h&&Math.abs(y-node.y)<=node.h&&Math.abs(z-node.z)<=node.h;
-  if(!contains&&node.h*2/d<BH_THETA){const inv=GRAVITY*node.m/Math.pow(d2,1.5);out[0]+=dx*inv;out[1]+=dy*inv;out[2]+=dz*inv;return;}
+  if(!contains&&node.h*2/d<BH_THETA){const inv=GRAVITY*node.m/(d2*d);out[0]+=dx*inv;out[1]+=dy*inv;out[2]+=dz*inv;return;}
   for(const child of node.children)treeAcceleration(child,index,x,y,z,out);
  }
- function starAccel(index,x,y,z,tree){
-  const out=[0,0,0];
+ function starAccel(index,x,y,z,tree,out){
+  out[0]=0;out[1]=0;out[2]=0;
   for(const b of bodies){
-   let dx=b.pos.x-x,dy=b.pos.y-y,dz=b.pos.z-z,r2=dx*dx+dy*dy+dz*dz;
-   const soft=1.55,inv=GRAVITY*b.mass/Math.pow(r2+soft*soft,1.5);out[0]+=dx*inv;out[1]+=dy*inv;out[2]+=dz*inv;
+   const dx=b.pos.x-x,dy=b.pos.y-y,dz=b.pos.z-z,r2=dx*dx+dy*dy+dz*dz,soft=1.55,d2=r2+soft*soft;
+   const inv=GRAVITY*b.mass/(d2*Math.sqrt(d2));out[0]+=dx*inv;out[1]+=dy*inv;out[2]+=dz*inv;
    // Paczynski-Wiita pseudo-Newtonian potential around each central BH.
-   // It reproduces a Schwarzschild-like innermost stable-orbit scale, not full GR.
+   // This is a Schwarzschild-inspired toy potential, not a full GR solver.
    const mbh=b.mass*.002,rs=2*GRAVITY*mbh/(2.8*2.8),r=Math.sqrt(r2);
    if(r>1.55*rs){const rp=Math.max(r-rs,rs*.55),fac=GRAVITY*mbh/(r*rp*rp);out[0]+=dx*fac;out[1]+=dy*fac;out[2]+=dz*fac;}
   }
-  treeAcceleration(tree,index,x,y,z,out);return out;
+  treeAcceleration(tree,index,x,y,z,out);
  }
  function absorbNearHorizons(){
   for(let i=0;i<stellarCount;i++)if(stellarAlive[i]){const k=i*3;for(const b of bodies){const dx=stellarPos[k]-b.pos.x,dy=stellarPos[k+1]-b.pos.y,dz=stellarPos[k+2]-b.pos.z,r=Math.hypot(dx,dy,dz),rs=2*GRAVITY*(b.mass*.035)/(2.8*2.8);if(r<1.55*rs){stellarAlive[i]=0;stellarPos[k]=stellarPos[k+1]=stellarPos[k+2]=1e5;capturedStars++;break;}}}
  }
  function stellarStep(dt){
   if(!bodies.length)return;
-  const sub=Math.max(1,Math.min(3,Math.ceil(dt/.02))),h=dt/sub;
+  const sub=Math.max(1,Math.min(3,Math.ceil(dt/.02))),h=dt/sub,ax=stellarAccel;
   for(let step=0;step<sub;step++){
-   let t0=performance.now(),tree=buildBarnesHut();treeLastBuildMs=performance.now()-t0;
-   const ax=new Float32Array(stellarCount*3);
-   for(let i=0;i<stellarCount;i++)if(stellarAlive[i]){const k=i*3,a=starAccel(i,stellarPos[k],stellarPos[k+1],stellarPos[k+2],tree);ax[k]=a[0];ax[k+1]=a[1];ax[k+2]=a[2];}
+   const t0=performance.now(),tree=buildBarnesHut();treeLastBuildMs=performance.now()-t0;
+   for(let i=0;i<stellarCount;i++)if(stellarAlive[i]){const k=i*3;starAccel(i,stellarPos[k],stellarPos[k+1],stellarPos[k+2],tree,accelScratch);ax[k]=accelScratch[0];ax[k+1]=accelScratch[1];ax[k+2]=accelScratch[2];}
    for(let i=0;i<stellarCount;i++)if(stellarAlive[i]){const k=i*3;stellarPos[k]+=stellarVel[k]*h+.5*ax[k]*h*h;stellarPos[k+1]+=stellarVel[k+1]*h+.5*ax[k+1]*h*h;stellarPos[k+2]+=stellarVel[k+2]*h+.5*ax[k+2]*h*h;}
-   absorbNearHorizons();tree=buildBarnesHut();
-   for(let i=0;i<stellarCount;i++)if(stellarAlive[i]){const k=i*3,b=starAccel(i,stellarPos[k],stellarPos[k+1],stellarPos[k+2],tree);stellarVel[k]+=.5*(ax[k]+b[0])*h;stellarVel[k+1]+=.5*(ax[k+1]+b[1])*h;stellarVel[k+2]+=.5*(ax[k+2]+b[2])*h;}
+   absorbNearHorizons();const nextTree=buildBarnesHut();
+   for(let i=0;i<stellarCount;i++)if(stellarAlive[i]){const k=i*3;starAccel(i,stellarPos[k],stellarPos[k+1],stellarPos[k+2],nextTree,accelScratch);stellarVel[k]+=.5*(ax[k]+accelScratch[0])*h;stellarVel[k+1]+=.5*(ax[k+1]+accelScratch[1])*h;stellarVel[k+2]+=.5*(ax[k+2]+accelScratch[2])*h;}
    evoSteps++;
   }
   stellarGeo.attributes.position.needsUpdate=true;
  }
-  function detectGalaxyEncounters(){
+ function detectGalaxyEncounters(){
   let nearest=Infinity;
   for(let i=0;i<bodies.length;i++)for(let j=i+1;j<bodies.length;j++)nearest=Math.min(nearest,bodies[i].pos.distanceTo(bodies[j].pos));
   if(nearest<18)encounterText='Strong tidal encounter';
@@ -1531,7 +1538,7 @@ try{
  $('uCosmology').addEventListener('change',()=>{cosmology=$('uCosmology').value;});
  $('uCyclePeriod').addEventListener('input',()=>{cyclePeriod=Number($('uCyclePeriod').value);labels();});
  labels();updateSonic();updateBridge();updateDeep(0);updateStats();load.style.display='none';txt('universeStatus','LIVE · WEBGL 3D READY');
- txt('universeInfo','Three interacting galaxy systems · Barnes–Hut stellar self-gravity');
+ txt('universeInfo','Three interacting galaxy systems · optimized Barnes–Hut stellar gravity');
  let frameHandle=0,frameRunning=false,stellarAccumulator=0,statsCounter=0,fieldCounter=0,lensingCounter=0,deepCounter=0;
  function startFrame(){if(frameRunning)return;frameRunning=true;lastFrame=performance.now();frameHandle=requestAnimationFrame(frame);}
  function stopFrame(){if(!frameRunning)return;frameRunning=false;cancelAnimationFrame(frameHandle);frameHandle=0;}
