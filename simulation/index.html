@@ -75,6 +75,7 @@ select{width:100%;background:#0a1726;border:1px solid var(--line);border-radius:
 .space-caption{padding:0 16px 14px;color:#8da4bb;font-size:10px;line-height:1.55;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .space-caption strong{color:#d8e8f5}
 
+.evolution-bar{display:grid;grid-template-columns:1.2fr 1fr 1fr 1.3fr;gap:10px;padding:12px 15px;border-top:1px solid rgba(32,51,74,.7);border-bottom:1px solid rgba(32,51,74,.7);background:linear-gradient(90deg,rgba(18,43,64,.55),rgba(8,19,32,.45))}.evolution-stat{min-width:0;padding:8px 10px;border:1px solid rgba(73,112,143,.22);border-radius:10px;background:rgba(4,14,25,.35)}.evolution-stat span{display:block;color:#8099b1;font-size:8px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}.evolution-stat strong{display:block;margin-top:5px;color:#cce9f4;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.evolution-stat small{display:block;margin-top:3px;color:#7089a1;font-size:8px;line-height:1.4}.evolution-note{padding:10px 15px;color:#91a9be;font-size:9px;line-height:1.55}.evolution-note strong{color:#c9e6f2}@media(max-width:850px){.evolution-bar{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.evolution-bar{grid-template-columns:1fr 1fr;gap:7px}.evolution-stat{padding:7px 8px}}
 .open-hypotheses{margin-top:16px;overflow:hidden;border-color:rgba(246,189,101,.36);background:linear-gradient(145deg,rgba(37,34,32,.98),rgba(12,24,37,.98));}
 .open-hypotheses-head{display:flex;align-items:flex-start;justify-content:space-between;gap:22px;padding:22px 24px 17px;border-bottom:1px solid rgba(246,189,101,.18);background:linear-gradient(100deg,rgba(100,72,35,.18),transparent 70%)}
 .open-hypotheses-head h2{margin:6px 0 8px;color:#f4d29a;font-size:clamp(17px,2vw,22px);letter-spacing:.11em}
@@ -215,6 +216,13 @@ select{width:100%;background:#0a1726;border:1px solid var(--line);border-radius:
         </label>
       </div>
     </div>
+    <div class="evolution-bar" aria-label="Live gravitational evolution diagnostics">
+      <div class="evolution-stat"><span>LIVE STAR TRACERS</span><strong id="evoStarCount">480</strong><small>Leapfrog-integrated test particles</small></div>
+      <div class="evolution-stat"><span>GRAVITY SOLVER</span><strong id="evoSolver">3-body + stellar tracers</strong><small>Softened Newtonian potential · adaptive substeps</small></div>
+      <div class="evolution-stat"><span>GALAXY ENCOUNTERS</span><strong id="evoEncounter">No close encounter</strong><small id="evoEncounterNote">Tidal interaction evolves continuously</small></div>
+      <div class="evolution-stat"><span>INTEGRATION TIME</span><strong id="evoTime">0.00 model units</strong><small id="evoStepNote">Velocity-Verlet / leapfrog integration</small></div>
+    </div>
+    <div class="evolution-note"><strong>PHYSICS SCOPE:</strong> Galaxy centres are mutually integrated as a softened Newtonian N-body system. The star field consists of gravitational test particles moving in the time-dependent potential of those galaxies; star–star self-gravity, gas dynamics, stellar evolution and relativistic merger dynamics are not yet included.</div>
     <div class="universe-layout">
       <div class="universe-viewport" id="universeViewport">
         <canvas id="universeCanvas" aria-label="Interactive three-dimensional model of galaxies, stars and black holes"></canvas>
@@ -1159,6 +1167,60 @@ try{
   body.group.add(new T.Points(geo,new T.PointsMaterial({color:0xd9ecff,size:.075,transparent:true,opacity:.86,sizeAttenuation:true,depthWrite:false})));orbits.push({items:items,geometry:geo});
  }
  addOrbitCloud(gA,64);
+ // Dynamical stellar tracer population: leapfrog-integrated in the evolving
+ // softened Newtonian potential of all galaxy centres (no star-star gravity).
+ const stellarCount=480,stellarPos=new Float32Array(stellarCount*3),stellarVel=new Float32Array(stellarCount*3),stellarColor=new Float32Array(stellarCount*3);
+ const stellarPalette=[new T.Color(0x9acfff),new T.Color(0xffc28e),new T.Color(0xc2a5ff)];
+ for(let i=0;i<stellarCount;i++){
+  const bi=Math.floor(i/(stellarCount/3)),body=bodies[bi],r=1.5+Math.pow(rand(),.72)*(bi===2?5.4:7.1),a=rand()*Math.PI*2;
+  const x=Math.cos(a)*r,y=gaussian()*.12,z=Math.sin(a)*r;
+  const soft=1.55,Gstar=.8,v=Math.sqrt(Gstar*body.mass*r*r/Math.pow(r*r+soft*soft,1.5));
+  const k=i*3;stellarPos[k]=body.pos.x+x;stellarPos[k+1]=body.pos.y+y;stellarPos[k+2]=body.pos.z+z;
+  stellarVel[k]=body.vel.x-Math.sin(a)*v;stellarVel[k+1]=body.vel.y+gaussian()*.008;stellarVel[k+2]=body.vel.z+Math.cos(a)*v;
+  const col=stellarPalette[bi].clone().lerp(new T.Color(0xffe6bd),rand()*.45);stellarColor[k]=col.r;stellarColor[k+1]=col.g;stellarColor[k+2]=col.b;
+ }
+ const stellarGeo=new T.BufferGeometry();stellarGeo.setAttribute('position',new T.BufferAttribute(stellarPos,3).setUsage(T.DynamicDrawUsage));stellarGeo.setAttribute('color',new T.BufferAttribute(stellarColor,3));
+ const stellarField=new T.Points(stellarGeo,new T.PointsMaterial({size:.105,vertexColors:true,transparent:true,opacity:.94,sizeAttenuation:true,depthWrite:false,blending:T.AdditiveBlending}));root.add(stellarField);
+ let mergerCount=0,encounterText='No close encounter',evoSteps=0;
+ const starAccel=(x,y,z)=>{
+  let ax=0,ay=0,az=0;const G=.8,soft=1.55;
+  for(const b of bodies){const dx=b.pos.x-x,dy=b.pos.y-y,dz=b.pos.z-z,inv=G*b.mass/Math.pow(dx*dx+dy*dy+dz*dz+soft*soft,1.5);ax+=dx*inv;ay+=dy*inv;az+=dz*inv;}
+  return [ax,ay,az];
+ };
+ function stellarStep(dt){
+  if(!bodies.length)return;
+  const sub=Math.max(1,Math.min(10,Math.ceil(dt/.012))),h=dt/sub;
+  for(let step=0;step<sub;step++){
+   for(let i=0;i<stellarCount;i++){const k=i*3,x=stellarPos[k],y=stellarPos[k+1],z=stellarPos[k+2],a=starAccel(x,y,z);
+    stellarPos[k]+=stellarVel[k]*h+.5*a[0]*h*h;stellarPos[k+1]+=stellarVel[k+1]*h+.5*a[1]*h*h;stellarPos[k+2]+=stellarVel[k+2]*h+.5*a[2]*h*h;
+    const b=starAccel(stellarPos[k],stellarPos[k+1],stellarPos[k+2]);
+    stellarVel[k]+=.5*(a[0]+b[0])*h;stellarVel[k+1]+=.5*(a[1]+b[1])*h;stellarVel[k+2]+=.5*(a[2]+b[2])*h;
+   }
+  }
+  stellarGeo.attributes.position.needsUpdate=true;evoSteps+=sub;
+ }
+ function detectGalaxyEncounters(){
+  let nearest=Infinity;
+  for(let i=0;i<bodies.length;i++)for(let j=i+1;j<bodies.length;j++)nearest=Math.min(nearest,bodies[i].pos.distanceTo(bodies[j].pos));
+  if(nearest<18)encounterText='Strong tidal encounter';
+  else if(nearest<27)encounterText='Gravitational approach';
+  else encounterText='Widely separated';
+  if(bodies.length>1){
+   let pair=null,dist=Infinity;
+   for(let i=0;i<bodies.length;i++)for(let j=i+1;j<bodies.length;j++){const d=bodies[i].pos.distanceTo(bodies[j].pos);if(d<dist){dist=d;pair=[i,j];}}
+   if(pair&&dist<5.4){
+    let [i,j]=pair;if(bodies[j].mass>bodies[i].mass)[i,j]=[j,i];
+    const a=bodies[i],b=bodies[j],total=a.mass+b.mass;
+    const com=a.pos.clone().multiplyScalar(a.mass).addScaledVector(b.pos,b.mass).multiplyScalar(1/total);
+    const momentum=a.vel.clone().multiplyScalar(a.mass).addScaledVector(b.vel,b.mass).multiplyScalar(1/total);
+    a.group.attach(b.group);a.mass=total;a.pos.copy(com);a.vel.copy(momentum);a.group.position.copy(com);
+    bodies.splice(j,1);mergerCount++;encounterText='Merger remnant formed';
+    txt('evoEncounter','Merger remnant #'+mergerCount);txt('evoEncounterNote','Two galaxy cores combined in the toy model');
+    return;
+   }
+  }
+  txt('evoEncounter',encounterText);txt('evoEncounterNote','Closest galaxy-centre separation: '+(Number.isFinite(nearest)?nearest.toFixed(2):'—')+' model units');
+ }
  const starPos=new Float32Array(5000*3),starCol=new Float32Array(5000*3);
  for(let i=0;i<5000;i++){const u=rand()*2-1,a=rand()*Math.PI*2,r=62+rand()*135,s=Math.sqrt(1-u*u),c=new T.Color().setHSL(.55+rand()*.12,.24,.55+rand()*.35);starPos.set([r*s*Math.cos(a),r*u,r*s*Math.sin(a)],i*3);starCol.set([c.r,c.g,c.b],i*3);}
  const starGeo=new T.BufferGeometry();starGeo.setAttribute('position',new T.BufferAttribute(starPos,3));starGeo.setAttribute('color',new T.BufferAttribute(starCol,3));
@@ -1209,6 +1271,7 @@ try{
   const n=Math.max(1,Math.min(8,Math.ceil(dt/.018))),step=dt/n;
   for(let s=0;s<n;s++){const a0=accel();bodies.forEach((b,i)=>b.pos.addScaledVector(b.vel,step).addScaledVector(a0[i],.5*step*step));const a1=accel();bodies.forEach((b,i)=>b.vel.addScaledVector(a0[i].add(a1[i]),.5*step));}
   bodies.forEach(b=>b.group.position.copy(b.pos));
+  detectGalaxyEncounters();
  }
  function orbitStep(dt){
   for(const system of orbits){const n=Math.max(1,Math.min(8,Math.ceil(dt/.012))),step=dt/n;
@@ -1247,7 +1310,7 @@ try{
   if(quantumPulse<=0){pulse.material.opacity=0;return;}quantumPulse=Math.max(0,quantumPulse-dt*.42);const a=pulseGeo.attributes.position;
   for(let i=0;i<pulseN;i++){const v=pulseVel[i],s=(1.15-quantumPulse)*2.8;a.setXYZ(i,-6+v.x*s,7+v.y*s,1+v.z*s);}a.needsUpdate=true;pulse.material.opacity=Math.min(.95,quantumPulse*1.7);microRing.scale.setScalar(1+Math.sin(elapsed*7)*.12);
  }
- function updateStats(){txt('uStatTime',simTime.toFixed(2)+' u');txt('uStatGalaxies',String(bodies.length));txt('uStatStars','64');}
+ function updateStats(){txt('uStatTime',simTime.toFixed(2)+' u');txt('uStatGalaxies',String(bodies.length));txt('uStatStars',String(stellarCount+64));txt('evoStarCount',String(stellarCount));txt('evoTime',simTime.toFixed(2)+' model units');txt('evoStepNote',''+evoSteps.toLocaleString('en-US')+' leapfrog substeps · '+bodies.length+' live galaxy centres');}
  function reset(){
   const s=$('universeScenario').value;
   const cfg=s==='approach'?[[[-10,0,0],[.018,0,.02]],[[11.5,1,-4],[-.17,0,.015]],[[-24,-4,14],[.04,.015,-.04]]]:
@@ -1256,8 +1319,8 @@ try{
   if(s==='cluster'){bodies[0].pos.set(-10,0,0);bodies[0].vel.set(.012,0,.035);bodies[1].pos.set(14,1,-8);bodies[1].vel.set(-.07,0,.025);bodies[2].pos.set(-24,-4,14);bodies[2].vel.set(.04,.015,-.04);}
   else bodies.forEach((b,i)=>{b.pos.set(...cfg[i][0]);b.vel.set(...cfg[i][1]);});
   bodies.forEach(b=>{b.group.position.copy(b.pos);b.group.rotation.set(0,0,0);});
-  simTime=0;cosmicTime=0;transferProgress=0;transferActive=false;transferDone=false;quantumPulse=0;
-  txt('universeSelected','MILKY WAY ANALOGUE');txt('universeInfo','Central galaxy · select a black hole or galaxy to inspect');updateTransfer(0);updateDeep(0);updateStats();
+  simTime=0;cosmicTime=0;transferProgress=0;transferActive=false;transferDone=false;quantumPulse=0;mergerCount=0;encounterText='No close encounter';evoSteps=0;
+  txt('universeSelected','MILKY WAY ANALOGUE');txt('universeInfo','Central galaxy · select a black hole or galaxy to inspect');updateTransfer(0);updateDeep(0);updateStats();txt('evoEncounter','No close encounter');txt('evoEncounterNote','Tidal interaction evolves continuously');
  }
  function triggerPlanck(){
   const threshold=Math.pow(.75,.25);
@@ -1296,7 +1359,7 @@ try{
  txt('universeInfo','Three interacting galaxy systems · softened Newtonian gravity');
  function frame(now){
   requestAnimationFrame(frame);const delta=Math.min(.05,(now-lastFrame)/1000||0);lastFrame=now;elapsed+=delta;
-  if(playing){const dt=delta*Number($('universeSpeed').value)*.2;simTime+=dt;cosmicTime+=dt*.32;gravity(dt);orbitStep(dt);bodies.forEach(b=>b.group.rotation.y+=dt*b.spin);updateTransfer(dt);}
+  if(playing){const dt=delta*Number($('universeSpeed').value)*.2;simTime+=dt;cosmicTime+=dt*.32;gravity(dt);stellarStep(dt);orbitStep(dt);bodies.forEach(b=>b.group.rotation.y+=dt*b.spin);updateTransfer(dt);}
   else if(transferActive)updateTransfer(delta*.1);
   if(auto&&!dragging){yaw+=delta*.08;updateCamera();}
   updateField(elapsed);quantumStep(delta);updateDeep(cosmicTime);gA.bh.disk.rotation.z+=delta*.18;gB.bh.disk.rotation.z-=delta*.14;gC.bh.disk.rotation.z+=delta*.2;
