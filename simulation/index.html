@@ -1169,20 +1169,20 @@ try{
  addOrbitCloud(gA,64);
  // Dynamical stellar tracer population: leapfrog-integrated in the evolving
  // softened Newtonian potential of all galaxy centres (no star-star gravity).
- const stellarCount=1800,stellarPos=new Float32Array(stellarCount*3),stellarVel=new Float32Array(stellarCount*3),stellarColor=new Float32Array(stellarCount*3),stellarAlive=new Uint8Array(stellarCount).fill(1);
+ const stellarCount=1800,stellarPos=new Float32Array(stellarCount*3),stellarVel=new Float32Array(stellarCount*3),stellarColor=new Float32Array(stellarCount*3),stellarAlive=new Uint8Array(stellarCount).fill(1),stellarHost=new Uint8Array(stellarCount);
  const stellarPalette=[new T.Color(0x9acfff),new T.Color(0xffc28e),new T.Color(0xc2a5ff)];
  for(let i=0;i<stellarCount;i++){
   const bi=Math.floor(i/(stellarCount/3)),body=bodies[bi],r=1.5+Math.pow(rand(),.72)*(bi===2?5.4:7.1),a=rand()*Math.PI*2;
   const x=Math.cos(a)*r,y=gaussian()*.12,z=Math.sin(a)*r;
   const soft=1.55,Gstar=.8,v=Math.sqrt(Gstar*body.mass*r*r/Math.pow(r*r+soft*soft,1.5));
-  const k=i*3;stellarPos[k]=body.pos.x+x;stellarPos[k+1]=body.pos.y+y;stellarPos[k+2]=body.pos.z+z;
+  const k=i*3;stellarHost[i]=bi;stellarPos[k]=body.pos.x+x;stellarPos[k+1]=body.pos.y+y;stellarPos[k+2]=body.pos.z+z;
   stellarVel[k]=body.vel.x-Math.sin(a)*v;stellarVel[k+1]=body.vel.y+gaussian()*.008;stellarVel[k+2]=body.vel.z+Math.cos(a)*v;
   const col=stellarPalette[bi].clone().lerp(new T.Color(0xffe6bd),rand()*.45);stellarColor[k]=col.r;stellarColor[k+1]=col.g;stellarColor[k+2]=col.b;
  }
  const stellarGeo=new T.BufferGeometry();stellarGeo.setAttribute('position',new T.BufferAttribute(stellarPos,3).setUsage(T.DynamicDrawUsage));stellarGeo.setAttribute('color',new T.BufferAttribute(stellarColor,3));
  const stellarField=new T.Points(stellarGeo,new T.PointsMaterial({size:.105,vertexColors:true,transparent:true,opacity:.94,sizeAttenuation:true,depthWrite:false,blending:T.AdditiveBlending}));stellarField.frustumCulled=false;root.add(stellarField);
  const initialStellarPos=stellarPos.slice(),initialStellarVel=stellarVel.slice(),initialStellarAlive=stellarAlive.slice();
- const allGalaxyBodies=bodies.slice();allGalaxyBodies.forEach(b=>{b.baseMass=b.mass;b.baseScale=b.group.scale.x;});
+ const allGalaxyBodies=bodies.slice();allGalaxyBodies.forEach(b=>{b.baseMass=b.mass;b.baseScale=b.group.scale.x;});const initialGalaxyPositions=allGalaxyBodies.map(b=>b.pos.clone());
  let mergerCount=0,encounterText='No close encounter',evoSteps=0;
  // Barnes-Hut octree: collisionless stellar N-body gravity.
  // Each tracer represents a stellar population parcel, not a literal star.
@@ -1360,7 +1360,7 @@ try{
   if(quantumPulse<=0){pulse.material.opacity=0;return;}quantumPulse=Math.max(0,quantumPulse-dt*.42);const a=pulseGeo.attributes.position;
   for(let i=0;i<pulseN;i++){const v=pulseVel[i],s=(1.15-quantumPulse)*2.8;a.setXYZ(i,-6+v.x*s,7+v.y*s,1+v.z*s);}a.needsUpdate=true;pulse.material.opacity=Math.min(.95,quantumPulse*1.7);microRing.scale.setScalar(1+Math.sin(elapsed*7)*.12);
  }
- function updateStats(){txt('uStatTime',simTime.toFixed(2)+' u');txt('uStatGalaxies',String(bodies.length));txt('uStatStars',String(stellarCount+64));txt('evoStarCount',String(stellarCount));txt('evoTime',simTime.toFixed(2)+' model units');txt('evoStepNote',evoSteps.toLocaleString('en-US')+' leapfrog steps · Barnes–Hut · '+treeNodeCount+' nodes');txt('evoStarCount',(stellarCount-capturedStars)+' / '+stellarCount+' active · '+capturedStars+' horizon captures');}
+ function updateStats(){txt('uStatTime',simTime.toFixed(2)+' u');txt('uStatGalaxies',String(bodies.length));txt('uStatStars',String(stellarCount+64));txt('evoStarCount',String(stellarCount));txt('evoTime',simTime.toFixed(2)+' model units');txt('evoStepNote',evoSteps.toLocaleString('en-US')+' leapfrog steps · Barnes–Hut · '+treeNodeCount+' nodes');txt('evoStarCount',(stellarCount-capturedStars)+' / '+stellarCount+' active · '+capturedStars+' BH captures');}
  function reset(){
   bodies.splice(0,bodies.length,...allGalaxyBodies);
   allGalaxyBodies.forEach(b=>{if(b.group.parent!==root)root.attach(b.group);b.mass=b.baseMass;b.group.scale.setScalar(b.baseScale);});
@@ -1372,6 +1372,7 @@ try{
   if(s==='cluster'){bodies[0].pos.set(-10,0,0);bodies[0].vel.set(.012,0,.035);bodies[1].pos.set(14,1,-8);bodies[1].vel.set(-.07,0,.025);bodies[2].pos.set(-24,-4,14);bodies[2].vel.set(.04,.015,-.04);}
   else bodies.forEach((b,i)=>{b.pos.set(...cfg[i][0]);b.vel.set(...cfg[i][1]);});
   bodies.forEach(b=>{b.group.position.copy(b.pos);b.group.rotation.set(0,0,0);});
+  for(let i=0;i<stellarCount;i++){const k=i*3,h=stellarHost[i],b=allGalaxyBodies[h],origin=initialGalaxyPositions[h];stellarPos[k]=initialStellarPos[k]+b.pos.x-origin.x;stellarPos[k+1]=initialStellarPos[k+1]+b.pos.y-origin.y;stellarPos[k+2]=initialStellarPos[k+2]+b.pos.z-origin.z;stellarVel[k]=initialStellarVel[k]+b.vel.x-allGalaxyBodies[h].vel.x;stellarVel[k+1]=initialStellarVel[k+1]+b.vel.y-allGalaxyBodies[h].vel.y;stellarVel[k+2]=initialStellarVel[k+2]+b.vel.z-allGalaxyBodies[h].vel.z;}stellarGeo.attributes.position.needsUpdate=true;
   simTime=0;cosmicTime=0;transferProgress=0;transferActive=false;transferDone=false;quantumPulse=0;mergerCount=0;encounterText='No close encounter';evoSteps=0;
   txt('universeSelected','MILKY WAY ANALOGUE');txt('universeInfo','Central galaxy · select a black hole or galaxy to inspect');updateTransfer(0);updateDeep(0);updateStats();txt('evoEncounter','No close encounter');txt('evoEncounterNote','Tidal interaction evolves continuously');
  }
