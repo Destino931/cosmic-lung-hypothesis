@@ -1216,7 +1216,8 @@ try{
    for(const j of node.ids){if(j===index)continue;const q=j*3,rx=stellarPos[q]-x,ry=stellarPos[q+1]-y,rz=stellarPos[q+2]-z,inv=GRAVITY*STAR_MASS/Math.pow(rx*rx+ry*ry+rz*rz+STAR_SOFTENING*STAR_SOFTENING,1.5);out[0]+=rx*inv;out[1]+=ry*inv;out[2]+=rz*inv;}
    return;
   }
-  const contains=Math.abs(x-node.x)<=node.h&&Math.abs(y-node.y)<=node.h&&Math.abs(z-node.z)<=node.h;\n  if(!contains&&node.h*2/d<BH_THETA){const inv=GRAVITY*node.m/Math.pow(d2,1.5);out[0]+=dx*inv;out[1]+=dy*inv;out[2]+=dz*inv;return;}
+  const contains=Math.abs(x-node.x)<=node.h&&Math.abs(y-node.y)<=node.h&&Math.abs(z-node.z)<=node.h;
+  if(!contains&&node.h*2/d<BH_THETA){const inv=GRAVITY*node.m/Math.pow(d2,1.5);out[0]+=dx*inv;out[1]+=dy*inv;out[2]+=dz*inv;return;}
   for(const child of node.children)treeAcceleration(child,index,x,y,z,out);
  }
  function starAccel(index,x,y,z,tree){
