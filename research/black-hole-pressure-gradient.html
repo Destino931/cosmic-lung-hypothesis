@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07111d">
+<meta name="description" content="A reproducible static Schwarzschild test-field calculation for the Cosmic Lung two-sector k-essence model.">
+<title>Black-hole pressure-gradient test · Cosmic Lung</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)'],['$','$']],displayMath:[['\\[','\\]']]},svg:{fontCache:'global'}};</script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#06101b;--panel:#0b1b2b;--line:#223c54;--text:#e7f1f8;--muted:#9bb0c2;--cyan:#68dce2;--gold:#edbd79;--green:#8cddb2}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% 0%,#102b42 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.72 Manrope,system-ui,sans-serif}.wrap{width:min(1080px,calc(100% - 36px));margin:auto}a{color:var(--cyan);text-decoration:none}a:hover{text-decoration:underline}.top{border-bottom:1px solid var(--line);background:#071522dd}.top .wrap{min-height:60px;display:flex;align-items:center;justify-content:space-between}.brand{font:800 16px 'Space Grotesk';letter-spacing:.13em;color:var(--text)}.brand b{color:var(--cyan)}.back{font-size:12px;color:var(--muted)}header{padding:58px 0 34px}.eyebrow{font:700 10px 'DM Mono';letter-spacing:.16em;color:var(--cyan)}h1{font:700 clamp(32px,5vw,54px)/1.08 'Space Grotesk';letter-spacing:-.04em;margin:15px 0}h1 em{color:var(--cyan);font-style:normal}.lede{max-width:850px;color:#b9cad8;font-size:16px}.status{display:inline-block;margin-top:12px;border:1px solid #755e37;color:#f0d09a;background:#342a1b77;border-radius:999px;padding:6px 11px;font:700 10px 'DM Mono';letter-spacing:.1em}.notice,.card{border:1px solid var(--line);border-radius:15px;background:linear-gradient(145deg,#102337,#0a1928);padding:22px;margin:18px 0}.notice{border-color:#755e37;background:#211e18;color:#e8d4b0}.notice strong{color:#ffd58b}.kicker{font:700 10px 'DM Mono';letter-spacing:.15em;color:var(--gold);margin-bottom:8px}h2{font:700 24px/1.2 'Space Grotesk';margin:0 0 14px}.equation{background:#061421;border:1px solid #1e3c55;border-radius:11px;padding:14px 16px;margin:14px 0;overflow-x:auto}.small{color:var(--muted);font-size:12px}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:17px 0}.metric{background:#071725;border:1px solid #1c3c53;border-radius:11px;padding:13px}.metric strong{display:block;color:var(--cyan);font:700 19px 'Space Grotesk'}.metric span{display:block;color:var(--muted);font-size:10px;line-height:1.45;margin-top:5px}.figure{padding:12px;background:#071522;border:1px solid var(--line);border-radius:13px;margin:0}.figure svg{display:block;width:100%;height:auto}.figure figcaption{font-size:11px;color:var(--muted);padding:8px 4px 2px}table{width:100%;border-collapse:collapse;font-size:13px;margin:12px 0}th,td{text-align:left;padding:10px;border-bottom:1px solid #20384d}th{font:700 10px 'DM Mono';color:var(--cyan)}td{color:#c7d5e0}ul{padding-left:22px;color:#c4d2dd}li{margin:7px 0}.downloads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.download{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--line);background:#081827;border-radius:10px;padding:13px;color:var(--text)}.download small{display:block;color:var(--muted);font-size:10px}.footer{border-top:1px solid var(--line);margin-top:42px;padding:25px 0 38px;color:var(--muted);font-size:11px}
+@media(max-width:700px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.downloads{grid-template-columns:1fr}header{padding-top:38px}}
+</style></head><body>
+<div class="top"><div class="wrap"><a class="brand" href="../">COSMIC <b>LUNG</b></a><a class="back" href="../">← Back to project overview</a></div></div>
+<main class="wrap">
+<header><div class="eyebrow">SUPPLEMENT 01 · v2.3 ACTION · STATIC RADIAL TEST</div><h1>Black-hole <em>pressure-gradient</em><br>test</h1>
+<p class="lede">Can an imbalance between two matter sectors, coupled with opposite signs to the Cosmic Lung scalar, source a radial field profile around a black hole? This supplement derives and numerically solves the static test-field equation on a fixed Schwarzschild exterior, then evaluates scalar stress anisotropy and the opposite A/B conformal fifth forces.</p><span class="status">EXPLORATORY TEST-FIELD RESULT · NOT AN OBSERVATIONAL FIT</span></header>
+<div class="notice"><strong>Read the result correctly.</strong> In the baseline v2.3 action, a static Schwarzschild black hole does not source a nonzero scalar profile by its mass alone. A prescribed A/B matter-trace imbalance sources the field; the Schwarzschild geometry changes the radial response. The source is externally supported and is not a self-consistent dark-matter halo.</div>
+
+<section class="card"><div class="kicker">01 / THE FIELD EQUATION</div><h2>One scalar, two opposite source terms</h2>
+<p>The matter sectors couple through \(A_A=e^{+\beta\chi/M_{\rm Pl}}\) and \(A_B=e^{-\beta\chi/M_{\rm Pl}}\). For pressureless matter, their contribution to the scalar equation is</p>
+<div class="equation">\[\nabla_\mu(P_X\nabla^\mu\chi)+P_\chi=\frac{\beta}{M_{\rm Pl}}(\rho_A-\rho_B).\]</div>
+<p>On Schwarzschild, \(f(r)=1-r_s/r\), a static radial field and a quadratic potential expansion give</p>
+<div class="equation">\[\frac1{r^2}\frac{d}{dr}\left[r^2fP_X\frac{d\chi}{dr}\right]-m_{\rm eff}^2(\chi-\chi_\infty)=\frac{\beta}{M_{\rm Pl}}(\rho_A-\rho_B).\]</div>
+<p>The black hole enters through the metric function \(f(r)\). There is no separate curvature-source term in the v2.3 action.</p></section>
+
+<section class="card"><div class="kicker">02 / DIMENSIONLESS FORM</div><h2>The nonlinear radial equation</h2>
+<p>Define \(x=r/r_s\), \(\psi=\beta(\chi-\chi_\infty)/M_{\rm Pl}\), \(\mu=m_{\rm eff}r_s\), \(X_d=-\tfrac12f\psi_x^2\), \(\epsilon=\eta M_{\rm Pl}^2/(\beta^2M^4r_s^2)\), and \(s=\beta^2r_s^2(\rho_A-\rho_B)/M_{\rm Pl}^2\). Then</p>
+<div class="equation">\[\boxed{\frac1{x^2}\frac{d}{dx}\left[x^2f(1+2\epsilon X_d)\psi_x\right]-\mu^2\psi=s(x),\quad f=1-\frac1x.}\]</div>
+<p>The radial principal coefficient checked by the solver is \(P_X+2XP_{XX}=1+6\epsilon X_d\), which remains positive on this benchmark.</p></section>
+
+<section class="card"><div class="kicker">03 / PRESSURE AND FORCE</div><h2>What “pressure gradient” means here</h2>
+<p>The scalar stress tensor is \(T_{\mu\nu}^{(\chi)}=P_X\nabla_\mu\chi\nabla_\nu\chi+Pg_{\mu\nu}\). In the local static orthonormal frame</p>
+<div class="equation">\[\rho_\chi=-P,\qquad p_r=P-2XP_X,\qquad p_t=P,\qquad p_r-p_t=fP_X(\chi')^2.\]</div>
+<p>The scalar gradient therefore carries anisotropic stress. Conformally coupled matter also feels \(a^\mu_{\chi,i}=-(g^{\mu\nu}+u^\mu u^\nu)\nabla_\nu\ln A_i\), with opposite directions for A and B. This is a scalar-mediated force, not simply the fluid law \(\mathbf F=-\nabla p\).</p></section>
+
+<section class="card"><div class="kicker">04 / NUMERICAL RESULT</div><h2>Schwarzschild response versus flat-space control</h2>
+<figure class="figure"><svg viewBox="0 0 960 330" role="img" aria-label="Numerical radial scalar profile. Cyan is the fixed Schwarzschild background; gold dashed is a flat-space control with the same prescribed matter-sector source.">
+<rect width="960" height="330" rx="12" fill="#071522"/><g stroke="#294156" opacity=".8"><path d="M80 40V270H880M80 155H880M80 40H880M280 40V270M480 40V270M680 40V270M880 40V270"/></g>
+<g fill="#9eb4c8" font-family="Arial" font-size="13"><text x="80" y="292" text-anchor="middle">1</text><text x="280" y="292" text-anchor="middle">8</text><text x="480" y="292" text-anchor="middle">16</text><text x="680" y="292" text-anchor="middle">23</text><text x="880" y="292" text-anchor="middle">30</text><text x="480" y="318" text-anchor="middle">r / rₛ</text><text x="36" y="158" transform="rotate(-90 36 158)" text-anchor="middle">ψ</text><text x="80" y="32">0</text><text x="80" y="265">−0.0035</text><text x="480" y="20" text-anchor="middle">Dimensionless scalar profile</text></g>
+<path d="M80 224.5 114 228.1 149.5 232.7 184.9 237.1 220.3 237.5 255.8 228.9 291.2 208.5 326.6 179.8 362.1 150.3 397.5 125 433 105.5 468.4 90.8 503.8 79.7 539.3 71.2 574.7 64.7 610.1 59.6 645.6 55.7 681 52.6 716.5 50.1 751.9 48.2 787.3 46.6 822.8 45.4 858.2 44.4" fill="none" stroke="#5dd5dd" stroke-width="4"/>
+<path d="M80 218.7 114 220.4 149.5 223.5 184.9 226.6 220.3 226.6 255.8 218.8 291.2 200.4 326.6 174.2 362.1 146.8 397.5 123.1 433 104.6 468.4 90.5 503.8 79.7 539.3 71.4 574.7 65 610.1 60 645.6 56 681 52.9 716.5 50.4 751.9 48.5 787.3 46.9 822.8 45.6 858.2 44.6" fill="none" stroke="#f2b76f" stroke-width="3" stroke-dasharray="9 7"/>
+<path d="M280 40V270" stroke="#f2b76f" stroke-width="2" stroke-dasharray="5 6" opacity=".85"/>
+<g font-family="Arial" font-size="13" fill="#dcebf7"><line x1="650" y1="50" x2="683" y2="50" stroke="#5dd5dd" stroke-width="4"/><text x="692" y="55">Schwarzschild</text><line x1="650" y1="72" x2="683" y2="72" stroke="#f2b76f" stroke-width="3" stroke-dasharray="8 5"/><text x="692" y="77">Flat reference</text><text x="290" y="56" fill="#f2b76f">source centre</text></g></svg>
+<figcaption>Matched source in both calculations. The difference isolates the Schwarzschild radial operator and horizon condition.</figcaption></figure>
+<div class="metrics">
+<div class="metric"><strong>5.829%</strong><span>Maximum Schwarzschild-versus-flat profile difference, relative to the flat-profile maximum</span></div>
+<div class="metric"><strong>0</strong><span>Zero-source control: the static scalar profile vanishes</span></div>
+<div class="metric"><strong>8.647%</strong><span>Illustrative maximum fifth-force / static-hover acceleration ratio; depends on the arbitrary source amplitude</span></div>
+<div class="metric"><strong>1.45×10⁻⁸</strong><span>Maximum absolute radial ODE flux residual</span></div>
+</div>
+<p class="small">Parameters: \(s_0=2\times10^{-4}\), \(x_0=8\), \(\sigma=2\), \(\mu=0.12\), \(\epsilon=0.025\), \(x_{\rm out}=80\), horizon offset \(10^{-4}\). These are dimensionless demonstration values, not an astrophysical calibration.</p>
+</section>
+
+<section class="card"><div class="kicker">05 / CONTROLS</div><h2>What the calculation actually says</h2>
+<table><thead><tr><th>CONTROL / DIAGNOSTIC</th><th>RESULT</th></tr></thead><tbody>
+<tr><td>No A/B source on static Schwarzschild</td><td style="color:#8cddb2">\(\psi=0\) exactly</td></tr>
+<tr><td>Reverse the A/B imbalance</td><td>Scalar profile reverses sign to numerical precision</td></tr>
+<tr><td>Same source in flat space</td><td>Profile differs by 5.829%</td></tr>
+<tr><td>Minimum \(P_X\)</td><td>0.9999999967</td></tr>
+<tr><td>Minimum radial principal coefficient</td><td>0.9999999900</td></tr>
+<tr><td>Profile change at \(\epsilon=0\)</td><td>\(1.12\times10^{-9}\) relative</td></tr>
+</tbody></table>
+<p>The noncanonical k-essence correction is practically negligible for this weak-gradient benchmark. This run demonstrates the sourced radial response more than a distinctive nonlinear k-essence effect.</p></section>
+
+<section class="card"><div class="kicker">06 / LIMITS AND NEXT STEP</div><h2>What remains open</h2>
+<ul><li>The Gaussian A/B source is imposed, not dynamically evolved. Static pressureless dust would require extra support or dynamics.</li><li>The Schwarzschild metric is fixed: there is no metric backreaction or fully coupled Einstein–scalar–matter solution.</li><li>No time dependence, accretion, collapse, radiation, full perturbation-stability analysis or observational fit is included.</li><li>This does not derive a vacuum fluid, black-hole-to-white-hole conversion, a second spacetime or a cyclic universe.</li></ul>
+<p>If the stronger claim is that black-hole curvature itself sources the scalar, the action needs an additional operator, for example a specified \(F(\chi)\mathcal G\) scalar–Gauss–Bonnet coupling. That is a new extension requiring its own equations, horizon conditions, stability checks and backreaction analysis; it is not part of v2.3.</p></section>
+
+<section class="card"><div class="kicker">07 / REPRODUCIBILITY</div><h2>Source and derivation</h2>
+<div class="downloads">
+<a class="download" href="black_hole_pressure_gradient.py" download><span><strong>Python solver</strong><small>Rebuilds both backgrounds, controls and outputs</small></span><b>↓</b></a>
+<a class="download" href="black_hole_pressure_gradient_summary.txt" download><span><strong>Numerical summary</strong><small>Parameters, residuals and control tests</small></span><b>↓</b></a>
+</div><p class="small">Run locally: <strong>python -m pip install numpy scipy</strong>, then <strong>python black_hole_pressure_gradient.py --output output</strong>. The script writes the CSV and summary.</p></section>
+
+<section class="card"><div class="kicker">08 / SELECTED LITERATURE</div><h2>Scientific context</h2>
+<ul>
+<li>Baldi (2012), “Structure formation in Multiple Dark Matter cosmologies with long-range scalar interactions.” <a href="https://arxiv.org/abs/1206.2348" target="_blank" rel="noopener">arXiv:1206.2348 ↗</a></li>
+<li>Bekenstein (1995), “Novel ‘no-scalar-hair’ theorem for black holes.” <a href="https://doi.org/10.1103/PhysRevD.51.R6608" target="_blank" rel="noopener">DOI ↗</a></li>
+<li>Wong, Davis & Gregory (2019), “Effective field theory for black holes with induced scalar charges.” <a href="https://doi.org/10.1103/PhysRevD.100.024010" target="_blank" rel="noopener">DOI ↗</a></li>
+<li>Doneva & Yazadjiev (2024), “Instabilities of black holes in Einstein-scalar–Gauss–Bonnet theories.” <a href="https://doi.org/10.1007/s10714-024-03278-w" target="_blank" rel="noopener">DOI ↗</a></li>
+</ul></section>
+</main>
+<footer class="footer"><div class="wrap">Cosmic Lung Hypothesis · Supplement 01 · Angelo Daniele Mugnos · AI-assisted exploratory research. This supplement does not modify or replace the v2.3 baseline manuscript. <br><a href="../">Return to project overview ↑</a></div></footer>
+</body></html>

@@ -45,6 +45,9 @@ Then select **GitHub Actions** as the Pages source as described above.
 - `simulation/index.html` — standalone interactive Cosmic Lung Lab (v2), embedded in the project site and also accessible directly.
 - `assets/papers/` — current v2.3 manuscript in PDF and editable DOCX form.
 - `research/` — Python integration source, numerical CSV output and simulation summary.
+- `research/black-hole-pressure-gradient.html` — separate radial Schwarzschild test-field supplement.
+- `research/black_hole_pressure_gradient.py` — reproducible nonlinear boundary-value solver for Schwarzschild and flat-space controls.
+- `research/black_hole_pressure_gradient_summary.txt` — numerical parameters, diagnostics and control results.
 - `assets/figures/` — numerical figure and simulation previews.
 - `.github/workflows/pages.yml` — automated GitHub Pages deployment.
 
@@ -59,6 +62,16 @@ The current v2.3 manuscript derives a covariant effective model with one spaceti
 The sectors exchange energy with the common scalar field; the action does **not** contain a direct A-to-B transfer channel. The model does not yet derive a black-hole-to-white-hole transition, a second spacetime, or an eternal cosmic cycle. In classical spatially flat GR, the selected stable scalar and ordinary matter do not produce a nonsingular bounce. The optional LQC-inspired bounce in the browser lab is a separate effective module, not a consequence of the baseline action.
 
 The simulation is a dimensionless exploratory numerical model. Its small numerical conservation residuals test the implementation of the stated equations; they do not validate the assumptions or the physical hypothesis.
+
+### Black-hole radial test-field supplement
+
+A separate supplement tests whether a prescribed imbalance between the A and B matter-sector traces can source a radial k-essence profile around a fixed Schwarzschild black hole. It solves the static radial boundary-value problem, evaluates scalar stress anisotropy and opposite conformal fifth forces, and compares with a matched flat-space control.
+
+The test is deliberately limited: the matter source is externally prescribed, the metric is fixed, and there is no backreaction or observational fit. In the baseline v2.3 action, an isolated static black hole does not source a nonzero scalar profile by its mass alone. A curvature-sourced mechanism would require a new action term such as a specified scalar–Gauss–Bonnet coupling and a separate backreacting analysis.
+
+Reproduce it with Python 3, NumPy and SciPy. Install the dependencies with the package manager, then run:
+python -m pip install numpy scipy
+python research/black_hole_pressure_gradient.py --output black-hole-test-output
 
 ## AI assistance and authorship
 

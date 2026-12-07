@@ -31,6 +31,7 @@
       <a href="#framework">Framework</a>
       <a href="#simulation">Simulation</a>
       <a href="#evidence">Status & tests</a>
+      <a href="#black-hole-test">Black-hole test</a>
       <a href="#manuscript">Paper v2.3</a>
     </nav>
     <a class="nav-cta" href="simulation/">Open Lab <span>↗</span></a>
@@ -142,14 +143,39 @@
         <div class="sim-detail reveal"><b>01</b><div><strong>Scalar evolution</strong><p>Inspect χ and its velocity, including the damping due to cosmological expansion.</p></div></div>
         <div class="sim-detail reveal"><b>02</b><div><strong>Sector response</strong><p>Watch the comoving A/B densities respond with opposite signs to the shared field.</p></div></div>
         <div class="sim-detail reveal"><b>03</b><div><strong>ΛCDM reference</strong><p>Compare the model shape with a Planck-2018 flat ΛCDM late-time reference. This is not a data fit.</p></div></div>
-        <div class="sim-detail reveal"><b>04</b><div><strong>Separate diagnostic modules</strong><p>The LQC bounce test and black-hole curvature diagnostic are independent exploratory modules, not derived outputs of the baseline action.</p></div></div>
+        <div class="sim-detail reveal"><b>04</b><div><strong>Separate diagnostic modules</strong><p>The LQC bounce test and the radial black-hole pressure-gradient supplement are separate exploratory tests; the latter prescribes a matter-sector source on a fixed Schwarzschild background and includes no metric backreaction.</p></div></div>
       </div>
     </section>
 
     <section class="section chart-section">
       <div class="wrap chart-grid">
-        <div class="chart-copy reveal"><div class="eyebrow">04 — NUMERICAL REPRODUCIBILITY</div><h2>From equations<br>to <em>numerical checks.</em></h2><p>The Python toy model integrates the homogeneous FLRW system and exports the time series. Small residuals test the numerical implementation of the stated equations; they do not validate the physics or establish the proposed two-manifold interpretation.</p><div class="stat-row"><div><strong>~10⁻¹⁴–10⁻¹⁵</strong><small>reported conservation residual scale</small></div><div><strong>RK4</strong><small>time-integration method</small></div></div><a class="text-link" href="research/cosmic_lung_toy_model.py" download>Download Python source ↗</a><a class="text-link" href="research/cosmic_lung_toy_model_results.csv" download>Download CSV time series ↗</a></div>
+        <div class="chart-copy reveal"><div class="eyebrow">04 — NUMERICAL REPRODUCIBILITY</div><h2>From equations<br>to <em>numerical checks.</em></h2><p>The Python toy model integrates the homogeneous FLRW system and exports the time series. Small residuals test the numerical implementation of the stated equations; they do not validate the physics or establish the proposed two-manifold interpretation.</p><div class="stat-row"><div><strong>~10⁻¹⁴–10⁻¹⁵</strong><small>reported conservation residual scale</small></div><div><strong>DOP853</strong><small>time-integration method</small></div></div><a class="text-link" href="research/cosmic_lung_toy_model.py" download>Download Python source ↗</a><a class="text-link" href="research/cosmic_lung_toy_model_results.csv" download>Download CSV time series ↗</a></div>
         <figure class="chart-figure reveal"><img src="assets/figures/toy-model-results.png" alt="Numerical toy-model results showing damped scalar oscillations and the correlated evolution of two matter sectors"><figcaption>Figure — dimensionless toy-model integration (see the paper and simulation summary for assumptions).</figcaption></figure>
+      </div>
+    </section>
+
+    <section class="section chart-section" id="black-hole-test">
+      <div class="wrap chart-grid">
+        <div class="chart-copy reveal">
+          <div class="eyebrow">SUPPLEMENT 01 — SCHWARZSCHILD TEST-FIELD</div>
+          <h2>Can a sector imbalance source a <em>radial scalar gradient?</em></h2>
+          <p>A separate test-field calculation places the v2.3 scalar equation on a fixed Schwarzschild exterior. It compares a prescribed A/B matter-trace imbalance with a matched flat-space control, then evaluates scalar stress anisotropy and opposite conformal fifth forces.</p>
+          <div class="stat-row"><div><strong>5.83%</strong><small>maximum profile difference versus the matched flat-space control</small></div><div><strong>0</strong><small>zero-source control: no static scalar profile</small></div></div>
+          <a class="text-link" href="research/black-hole-pressure-gradient.html">Read the full derivation and numerical result ↗</a>
+          <a class="text-link" href="research/black_hole_pressure_gradient.py" download>Download reproducible Python solver ↗</a>
+          <p class="small">The Gaussian A/B source is imposed and externally supported. The black hole changes the radial operator; its mass alone does not source the field in the baseline v2.3 action.</p>
+        </div>
+        <figure class="chart-figure reveal">
+          <svg viewBox="0 0 960 330" role="img" aria-label="Numerical radial scalar profile. Cyan is the fixed Schwarzschild background; gold dashed is a flat-space control with the same prescribed matter-sector source.">
+            <rect width="960" height="330" rx="12" fill="#071522"/><g stroke="#294156" opacity=".8"><path d="M80 40V270H880M80 155H880M80 40H880M280 40V270M480 40V270M680 40V270M880 40V270"/></g>
+            <g fill="#9eb4c8" font-family="Arial" font-size="13"><text x="80" y="292" text-anchor="middle">1</text><text x="280" y="292" text-anchor="middle">8</text><text x="480" y="292" text-anchor="middle">16</text><text x="680" y="292" text-anchor="middle">23</text><text x="880" y="292" text-anchor="middle">30</text><text x="480" y="318" text-anchor="middle">r / rₛ</text><text x="36" y="158" transform="rotate(-90 36 158)" text-anchor="middle">ψ</text><text x="80" y="32">0</text><text x="80" y="265">−0.0035</text><text x="480" y="20" text-anchor="middle">Dimensionless scalar profile</text></g>
+            <path d="M80 224.5 114 228.1 149.5 232.7 184.9 237.1 220.3 237.5 255.8 228.9 291.2 208.5 326.6 179.8 362.1 150.3 397.5 125 433 105.5 468.4 90.8 503.8 79.7 539.3 71.2 574.7 64.7 610.1 59.6 645.6 55.7 681 52.6 716.5 50.1 751.9 48.2 787.3 46.6 822.8 45.4 858.2 44.4" fill="none" stroke="#5dd5dd" stroke-width="4"/>
+            <path d="M80 218.7 114 220.4 149.5 223.5 184.9 226.6 220.3 226.6 255.8 218.8 291.2 200.4 326.6 174.2 362.1 146.8 397.5 123.1 433 104.6 468.4 90.5 503.8 79.7 539.3 71.4 574.7 65 610.1 60 645.6 56 681 52.9 716.5 50.4 751.9 48.5 787.3 46.9 822.8 45.6 858.2 44.6" fill="none" stroke="#f2b76f" stroke-width="3" stroke-dasharray="9 7"/>
+            <path d="M280 40V270" stroke="#f2b76f" stroke-width="2" stroke-dasharray="5 6" opacity=".85"/>
+            <g font-family="Arial" font-size="13" fill="#dcebf7"><line x1="650" y1="50" x2="683" y2="50" stroke="#5dd5dd" stroke-width="4"/><text x="692" y="55">Schwarzschild</text><line x1="650" y1="72" x2="683" y2="72" stroke="#f2b76f" stroke-width="3" stroke-dasharray="8 5"/><text x="692" y="77">Flat reference</text><text x="290" y="56" fill="#f2b76f">source centre</text></g>
+          </svg>
+          <figcaption>Matched source in both calculations. The difference isolates the Schwarzschild radial operator and horizon condition.</figcaption>
+        </figure>
       </div>
     </section>
 
@@ -157,7 +183,8 @@
       <div class="section-head reveal"><div><div class="eyebrow">05 — WHAT THE MODEL SAYS</div><h2>Results, limits<br><em>and open physics.</em></h2></div><p class="section-intro">The strongest presentation is the honest one: separate what follows from the equations from what still needs a quantum-gravity mechanism or a new geometric construction.</p></div>
       <div class="status-grid">
         <article class="status-card derived reveal"><div class="status-heading"><span class="status-symbol">✓</span><span>DERIVED WITHIN THE MODEL</span></div><ul><li>Einstein and scalar equations follow from one covariant action.</li><li>Total stress-energy is covariantly conserved.</li><li>Opposite sector source terms and the exact product invariant are obtained.</li><li>The chosen k-essence ansatz has positive local kinetic and gradient coefficients on the specified backgrounds.</li><li>The homogeneous equations can be numerically integrated.</li></ul></article>
-        <article class="status-card open reveal"><div class="status-heading"><span class="status-symbol">?</span><span>NOT YET DERIVED</span></div><ul><li>That spacetime is a literal superfluid vacuum.</li><li>That a Schwarzschild horizon is a physical vacuum sonic horizon.</li><li>That black holes trigger a Planck-scale conversion event.</li><li>That matter enters a white hole in a second manifold.</li><li>That the universe undergoes an eternal cycle or that the model replaces ΛCDM.</li></ul></article>
+        <article class="status-card open reveal"><div class="status-heading"><span class="status-symbol">?</span><span>NOT YET DERIVED</span></div><ul><li>That spacetime is a literal superfluid vacuum.</li><li>That a Schwarzschild horizon is a physical vacuum sonic horizon.</li><li>That black holes trigger a Planck-scale conversion event.</li>
+            <li>That an isolated static black hole sources a scalar profile through its mass alone in the v2.3 action.</li><li>That matter enters a white hole in a second manifold.</li><li>That the universe undergoes an eternal cycle or that the model replaces ΛCDM.</li></ul></article>
       </div>
       <div class="no-go reveal"><div class="no-go-mark">!</div><div><strong>A useful no-go result</strong><p>In classical, spatially flat GR, the selected stable scalar and ordinary matter obey the null-energy condition and do not produce a nonsingular bounce. The LQC-inspired correction shown in the simulation is an independently imported effective closure, not a consequence of the scalar action.</p></div></div>
     </section>
@@ -170,6 +197,8 @@
         <div class="road-item reveal"><span>03</span><div><h3>Second geometry</h3><p>Choose and formulate a definite bimetric, higher-dimensional or topology-changing quantum-gravity construction.</p></div><b>OPEN</b></div>
         <div class="road-item reveal"><span>04</span><div><h3>Derived transfer law</h3><p>Obtain any inter-sector flux from the action and junction conditions; verify Bianchi identities and global energy accounting.</p></div><b>OPEN</b></div>
         <div class="road-item reveal"><span>05</span><div><h3>Distinct observational prediction</h3><p>Produce a parameter-level signal that differs from ΛCDM and ordinary coupled-quintessence/LQC models while satisfying existing constraints.</p></div><b>OPEN</b></div>
+        <div class="road-item reveal"><span>06</span><div><h3>Curvature-sourced scalar extension</h3><p>Specify a curvature coupling such as F(χ)𝒢 and solve the backreacting black-hole equations with horizon regularity and stability checks.</p></div><b>OPEN</b></div>
+        <div class="road-item reveal"><span>07</span><div><h3>Dynamical sector source</h3><p>Replace the imposed A/B density profile with matter sectors evolved consistently with the scalar and gravitational fields.</p></div><b>OPEN</b></div>
       </div></div>
     </section>
 
@@ -180,6 +209,9 @@
         <a class="download-card reveal" href="research/cosmic_lung_toy_model_results.csv" download><span class="file-icon">CSV</span><div><strong>Simulation time series</strong><small>Reproducible numerical output</small></div><span>↓</span></a>
         <a class="download-card reveal" href="assets/figures/toy-model-results.png" download><span class="file-icon">PNG</span><div><strong>Numerical figure</strong><small>Plots from the toy model</small></div><span>↓</span></a>
         <a class="download-card reveal" href="research/simulation-summary.txt" download><span class="file-icon">TXT</span><div><strong>Simulation summary</strong><small>Numerical checks and residuals</small></div><span>↓</span></a>
+        <a class="download-card reveal" href="research/black-hole-pressure-gradient.html"><span class="file-icon">HTML</span><div><strong>Black-hole pressure-gradient test</strong><small>Derivation, numerical controls and limits</small></div><span>↗</span></a>
+        <a class="download-card reveal" href="research/black_hole_pressure_gradient.py" download><span class="file-icon">PY</span><div><strong>Radial test-field solver</strong><small>Schwarzschild and flat-space BVPs</small></div><span>↓</span></a>
+        <a class="download-card reveal" href="research/black_hole_pressure_gradient_summary.txt" download><span class="file-icon">TXT</span><div><strong>Radial test summary</strong><small>Parameters, residuals and controls</small></div><span>↓</span></a>
       </div>
     </section>
 
@@ -193,6 +225,10 @@
         <li>Silva, H. O. et al. (2018). <i>Spontaneous scalarization of black holes and compact stars from a Gauss-Bonnet coupling.</i> Physical Review Letters 120, 131104. <a href="https://doi.org/10.1103/PhysRevLett.120.131104" target="_blank" rel="noopener">DOI ↗</a></li>
         <li>Touboul, P. et al. (2022). <i>MICROSCOPE mission: Final results of the test of the equivalence principle.</i> Physical Review Letters 129, 121102. <a href="https://doi.org/10.1103/PhysRevLett.129.121102" target="_blank" rel="noopener">DOI ↗</a></li>
         <li>Hassan, S. F. & Rosen, R. A. (2012). <i>Bimetric gravity from ghost-free massive gravity.</i> Journal of High Energy Physics 02, 126. <a href="https://doi.org/10.1007/JHEP02(2012)126" target="_blank" rel="noopener">DOI ↗</a></li>
+        <li>Baldi, M. (2012). <i>Structure formation in Multiple Dark Matter cosmologies with long-range scalar interactions.</i> MNRAS 428, 2074–2084. <a href="https://arxiv.org/abs/1206.2348" target="_blank" rel="noopener">arXiv ↗</a></li>
+        <li>Bekenstein, J. D. (1995). <i>Novel “no-scalar-hair” theorem for black holes.</i> Physical Review D 51, R6608. <a href="https://doi.org/10.1103/PhysRevD.51.R6608" target="_blank" rel="noopener">DOI ↗</a></li>
+        <li>Wong, L. K., Davis, A.-C. & Gregory, R. (2019). <i>Effective field theory for black holes with induced scalar charges.</i> Physical Review D 100, 024010. <a href="https://doi.org/10.1103/PhysRevD.100.024010" target="_blank" rel="noopener">DOI ↗</a></li>
+        <li>Doneva, D. D. & Yazadjiev, S. S. (2024). <i>Instabilities of black holes in Einstein-scalar–Gauss–Bonnet theories.</i> General Relativity and Gravitation 56, 99. <a href="https://doi.org/10.1007/s10714-024-03278-w" target="_blank" rel="noopener">DOI ↗</a></li>
       </ol>
     </section>
 

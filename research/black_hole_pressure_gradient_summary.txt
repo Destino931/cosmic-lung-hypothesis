@@ -1,0 +1,24 @@
+status: dimensionless static test-field benchmark; not an observational fit
+background: fixed Schwarzschild exterior; no metric backreaction
+source: externally supported Gaussian A-minus-B matter-trace imbalance
+parameters: source_amplitude=2e-4, source_radius=8, source_width=2, mu=0.12, epsilon=0.025, outer_radius=80, horizon_offset=1e-4
+Schwarzschild BVP iterations: 10
+Schwarzschild mesh nodes: 923
+flat-reference BVP iterations: 6
+max |psi|, Schwarzschild: 0.003302324062175363
+max |psi|, flat reference: 0.0031212648642991235
+max profile difference, Schwarzschild minus flat: 0.00018193754230132805
+relative profile difference vs flat maximum: 0.05828968389780722
+psi at source centre: -0.0030501292652234144
+max |dpsi/dx|: 0.0003838848550536101
+max fifth-force / static-hover acceleration: 0.08646740852141792
+radius of max force ratio, r/rs: 12.172867711807871
+minimum P_X: 0.9999999966731346
+minimum radial principal coefficient: 0.9999999900194038
+max |p_r-p_t|: 1.3307461561295317e-07
+max |dp_r/dx|: 3.839743799855422e-08
+max ODE flux residual: 1.4500239012976701e-08
+zero-source max |psi|: 0.0
+source-reversal symmetry error: 5.421010862427522e-20
+relative profile change at epsilon=0: 1.1209006667479913e-09
+outer-boundary delta, r_out 80 vs 120: 8.572318911052174e-08
