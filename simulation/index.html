@@ -251,12 +251,8 @@ select{width:100%;background:#0a1726;border:1px solid var(--line);border-radius:
         <label class="universe-speed-label">TIME SCALE <output id="universeSpeedValue">5.0×</output>
           <input id="universeSpeed" type="range" min="0.2" max="20" step="0.2" value="5">
         </label>
-        <label class="universe-select-label">STAR COUNT
-          <select id="universeStarQuality"><option value="720" selected>720 · High</option></select>
-        </label>
-        <label class="universe-select-label">RENDER QUALITY
-          <select id="universeRenderQuality"><option value="performance">Performance</option><option value="balanced">Balanced</option><option value="quality" selected>Quality</option></select>
-        </label>
+        <div class="universe-select-label"><span>STAR TRACERS</span><strong class="universe-static-setting">720 · HIGH</strong></div>
+        <div class="universe-select-label"><span>RENDER RESOLUTION</span><strong class="universe-static-setting" id="uRenderResolution">720p · HD</strong></div>
       </div>
     </div>
     <div class="evolution-bar" aria-label="Live gravitational evolution diagnostics">
@@ -1430,8 +1426,8 @@ try{
  const target=new T.Vector3(-3,0,8);
  function updateCamera(){pitch=Math.max(.12,Math.min(1.48,pitch));camera.position.set(target.x+camRadius*Math.sin(pitch)*Math.sin(yaw),target.y+camRadius*Math.cos(pitch),target.z+camRadius*Math.sin(pitch)*Math.cos(yaw));camera.lookAt(target);}
  updateCamera();
- function resize(){const r=canvas.getBoundingClientRect(),w=Math.max(1,r.width),h=Math.max(1,r.height);renderer.setSize(w,h,false);lensTarget.setSize(Math.max(1,Math.floor(w*renderer.getPixelRatio())),Math.max(1,Math.floor(h*renderer.getPixelRatio())));camera.aspect=w/h;camera.updateProjectionMatrix();}
- function applyPerformanceSettings(){const stars=Number($('universeStarQuality').value);stellarCount=Math.max(720,Math.min(maxStellarCount,stars));stellarGeo.setDrawRange(0,stellarCount);const mode=$('universeRenderQuality').value,ratioCap=mode==='performance'?.55:mode==='quality'?1.2:.8;renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,ratioCap));stellarField.material.size=mode==='performance'?.085:mode==='quality'?.12:.105;resize();txt('evoStarCount',stellarCount+' active tracers');}
+ function resize(){const r=canvas.getBoundingClientRect(),w=Math.max(1,r.width),h=Math.max(1,r.height),hdPixelRatio=720/h;renderer.setPixelRatio(hdPixelRatio);renderer.setSize(w,h,false);lensTarget.setSize(Math.max(1,Math.floor(w*hdPixelRatio)),720);camera.aspect=w/h;camera.updateProjectionMatrix();}
+ function applyPerformanceSettings(){stellarCount=720;stellarGeo.setDrawRange(0,stellarCount);stellarField.material.size=.12;resize();txt('evoStarCount','720 active tracers');txt('uRenderResolution','720p · HD');}
  const observer=new ResizeObserver(resize);observer.observe(canvas.parentElement);resize();
  function updateLensing(){const aspect=canvas.clientWidth/Math.max(1,canvas.clientHeight);for(let i=0;i<3;i++){const p=bodies[i].bh.group.getWorldPosition(new T.Vector3()).project(camera);lensUniforms.uLens.value[i].set((p.x+1)*.5,(p.y+1)*.5,aspect);lensUniforms.uRadius.value[i]=(p.z>-1&&p.z<1)?Math.min(.035,Math.max(.004,(bodies[i].mass*.0525)/Math.max(8,camRadius))):0;}}
  canvas.addEventListener('pointerdown',e=>{dragging=true;moved=false;downX=lastX=e.clientX;downY=lastY=e.clientY;canvas.setPointerCapture(e.pointerId);});
@@ -1524,7 +1520,7 @@ try{
  $('universeReset').addEventListener('click',reset);$('universeScenario').addEventListener('change',reset);
  $('universeAuto').addEventListener('click',()=>{auto=!auto;$('universeAuto').textContent=auto?'⟳ Auto orbit: On':'⟳ Auto orbit: Off';});
  $('universeFullscreen').addEventListener('click',()=>{const el=$('universeViewport');if(!document.fullscreenElement&&el.requestFullscreen)el.requestFullscreen();else if(document.exitFullscreen)document.exitFullscreen();});
- $('universeSpeed').addEventListener('input',labels);$('universeStarQuality').addEventListener('change',applyPerformanceSettings);$('universeRenderQuality').addEventListener('change',applyPerformanceSettings);applyPerformanceSettings();
+ $('universeSpeed').addEventListener('input',labels);applyPerformanceSettings();
  $('uToggleSuperfluid').addEventListener('click',()=>feature('uToggleSuperfluid','superfluid',!features.superfluid));
  $('uToggleSonic').addEventListener('click',()=>feature('uToggleSonic','sonic',!features.sonic));
  $('uTogglePortal').addEventListener('click',()=>feature('uTogglePortal','portal',!features.portal));
