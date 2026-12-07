@@ -252,7 +252,7 @@ select{width:100%;background:#0a1726;border:1px solid var(--line);border-radius:
           <input id="universeSpeed" type="range" min="0.2" max="20" step="0.2" value="5">
         </label>
         <label class="universe-select-label">STAR COUNT
-          <select id="universeStarQuality"><option value="240">240 · Low</option><option value="480">480 · Balanced</option><option value="720" selected>720 · High</option></select>
+          <select id="universeStarQuality"><option value="720" selected>720 · High</option></select>
         </label>
         <label class="universe-select-label">RENDER QUALITY
           <select id="universeRenderQuality"><option value="performance">Performance</option><option value="balanced">Balanced</option><option value="quality" selected>Quality</option></select>
@@ -1431,7 +1431,7 @@ try{
  function updateCamera(){pitch=Math.max(.12,Math.min(1.48,pitch));camera.position.set(target.x+camRadius*Math.sin(pitch)*Math.sin(yaw),target.y+camRadius*Math.cos(pitch),target.z+camRadius*Math.sin(pitch)*Math.cos(yaw));camera.lookAt(target);}
  updateCamera();
  function resize(){const r=canvas.getBoundingClientRect(),w=Math.max(1,r.width),h=Math.max(1,r.height);renderer.setSize(w,h,false);lensTarget.setSize(Math.max(1,Math.floor(w*renderer.getPixelRatio())),Math.max(1,Math.floor(h*renderer.getPixelRatio())));camera.aspect=w/h;camera.updateProjectionMatrix();}
- function applyPerformanceSettings(){const stars=Number($('universeStarQuality').value);stellarCount=Math.max(240,Math.min(maxStellarCount,stars));stellarGeo.setDrawRange(0,stellarCount);const mode=$('universeRenderQuality').value,ratioCap=mode==='performance'?.55:mode==='quality'?1.2:.8;renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,ratioCap));stellarField.material.size=mode==='performance'?.085:mode==='quality'?.12:.105;resize();txt('evoStarCount',stellarCount+' active tracers');}
+ function applyPerformanceSettings(){const stars=Number($('universeStarQuality').value);stellarCount=Math.max(720,Math.min(maxStellarCount,stars));stellarGeo.setDrawRange(0,stellarCount);const mode=$('universeRenderQuality').value,ratioCap=mode==='performance'?.55:mode==='quality'?1.2:.8;renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,ratioCap));stellarField.material.size=mode==='performance'?.085:mode==='quality'?.12:.105;resize();txt('evoStarCount',stellarCount+' active tracers');}
  const observer=new ResizeObserver(resize);observer.observe(canvas.parentElement);resize();
  function updateLensing(){const aspect=canvas.clientWidth/Math.max(1,canvas.clientHeight);for(let i=0;i<3;i++){const p=bodies[i].bh.group.getWorldPosition(new T.Vector3()).project(camera);lensUniforms.uLens.value[i].set((p.x+1)*.5,(p.y+1)*.5,aspect);lensUniforms.uRadius.value[i]=(p.z>-1&&p.z<1)?Math.min(.035,Math.max(.004,(bodies[i].mass*.0525)/Math.max(8,camRadius))):0;}}
  canvas.addEventListener('pointerdown',e=>{dragging=true;moved=false;downX=lastX=e.clientX;downY=lastY=e.clientY;canvas.setPointerCapture(e.pointerId);});
