@@ -1180,13 +1180,13 @@ try{
   const col=stellarPalette[bi].clone().lerp(new T.Color(0xffe6bd),rand()*.45);stellarColor[k]=col.r;stellarColor[k+1]=col.g;stellarColor[k+2]=col.b;
  }
  const stellarGeo=new T.BufferGeometry();stellarGeo.setAttribute('position',new T.BufferAttribute(stellarPos,3).setUsage(T.DynamicDrawUsage));stellarGeo.setAttribute('color',new T.BufferAttribute(stellarColor,3));
- const stellarField=new T.Points(stellarGeo,new T.PointsMaterial({size:.105,vertexColors:true,transparent:true,opacity:.94,sizeAttenuation:true,depthWrite:false,blending:T.AdditiveBlending}));root.add(stellarField);
+ const stellarField=new T.Points(stellarGeo,new T.PointsMaterial({size:.105,vertexColors:true,transparent:true,opacity:.94,sizeAttenuation:true,depthWrite:false,blending:T.AdditiveBlending}));stellarField.frustumCulled=false;root.add(stellarField);
  const initialStellarPos=stellarPos.slice(),initialStellarVel=stellarVel.slice(),initialStellarAlive=stellarAlive.slice();
  const allGalaxyBodies=bodies.slice();allGalaxyBodies.forEach(b=>{b.baseMass=b.mass;b.baseScale=b.group.scale.x;});
  let mergerCount=0,encounterText='No close encounter',evoSteps=0;
  // Barnes-Hut octree: collisionless stellar N-body gravity.
  // Each tracer represents a stellar population parcel, not a literal star.
- const BH_THETA=.62,STAR_MASS=.0012,STAR_SOFTENING=.16,GRAVITY=.8;
+ const BH_THETA=.62,STAR_MASS=.00045,STAR_SOFTENING=.16,GRAVITY=.8;
  let treeNodeCount=0,capturedStars=0,treeLastBuildMs=0;
  function buildBarnesHut(){
   const ids=[];for(let i=0;i<stellarCount;i++)if(stellarAlive[i])ids.push(i);
@@ -1216,7 +1216,7 @@ try{
    for(const j of node.ids){if(j===index)continue;const q=j*3,rx=stellarPos[q]-x,ry=stellarPos[q+1]-y,rz=stellarPos[q+2]-z,inv=GRAVITY*STAR_MASS/Math.pow(rx*rx+ry*ry+rz*rz+STAR_SOFTENING*STAR_SOFTENING,1.5);out[0]+=rx*inv;out[1]+=ry*inv;out[2]+=rz*inv;}
    return;
   }
-  if(node.h*2/d<BH_THETA){const inv=GRAVITY*node.m/Math.pow(d2,1.5);out[0]+=dx*inv;out[1]+=dy*inv;out[2]+=dz*inv;return;}
+  const contains=Math.abs(x-node.x)<=node.h&&Math.abs(y-node.y)<=node.h&&Math.abs(z-node.z)<=node.h;\n  if(!contains&&node.h*2/d<BH_THETA){const inv=GRAVITY*node.m/Math.pow(d2,1.5);out[0]+=dx*inv;out[1]+=dy*inv;out[2]+=dz*inv;return;}
   for(const child of node.children)treeAcceleration(child,index,x,y,z,out);
  }
  function starAccel(index,x,y,z,tree){
