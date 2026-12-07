@@ -218,7 +218,7 @@ select{width:100%;background:#0a1726;border:1px solid var(--line);border-radius:
 
   <section class="intro">
     <div><div class="kicker">NUMERICAL COSMOLOGY LAB</div><h2>Two matter sectors. One shared field.</h2><p>Explore how an oscillating k-essence scalar field drives opposite changes in the comoving densities of two matter sectors. All trajectories are integrated locally in your browser from the model equations.</p></div>
-    <div class="mode-switch" role="group" aria-label="Cosmological model"><button class="active" data-mode="gr">CLASSICAL GR</button><button data-mode="lqc">LQC BOUNCE-TEST</button></div>
+    <div class="mode-switch" role="group" aria-label="Cosmological model"><button class="active" data-mode="gr">CLASSICAL GR</button><button data-mode="lqc">LQC BOUNCE TEST</button></div>
   </section>
 
   
@@ -714,7 +714,7 @@ function runSimulation(){
   }
   if(!stopReason)stopReason='Integration complete.';
   current=0;integrationMessage='Computed';buildComparison();$('scrub').max=Math.max(0,data.length-1);$('scrub').value=0;
-  $('runStatus').textContent=data.length>1?'Computed':'Fehler';$('runNote').textContent=`${data.length.toLocaleString('en-US')} samples · RK4 · Δt = ${dt.toFixed(4)}`;
+  $('runStatus').textContent=data.length>1?'Computed':'Error';$('runNote').textContent=`${data.length.toLocaleString('en-US')} samples · RK4 · Δt = ${dt.toFixed(4)}`;
   renderAll();showToast(`Simulation computed · ${data.length.toLocaleString('en-US')} steps`);
 }
 function pause(){playing=false;if(raf)cancelAnimationFrame(raf);raf=0;lastFrame=0;$('play').textContent='▶ Play';}
@@ -738,7 +738,7 @@ function renderReadouts(){
  else{$('directionTitle').textContent='Field turning point';$('directionNote').textContent='When χ̇ ≈ 0, the instantaneous exchange sources are small; the direction can change near the turning point.';$('directionDot').className='status-dot warn';$('stagePhase').textContent='Field at turning point';}
  const stable=d.PX>0&&d.D>0&&d.cs2>0&&d.cs2<=1.000001;
  $('stabilityDot').className='status-dot'+(stable?'':' bad');$('stabilityTitle').textContent=stable?'No ghost or gradient instability warning':'Stability condition violated';$('stabilityNote').textContent=`Pₓ = ${fmt(d.PX,4)} · D = ${fmt(d.D,4)} · cₛ² = ${fmt(d.cs2,4)}.`;
- $('bounceRead').textContent=mode==='lqc'?(bounceTime===null?'No bounce yet':`Bounce bei t ≈ ${fmt(bounceTime,3)}`):'Inactive';
+ $('bounceRead').textContent=mode==='lqc'?(bounceTime===null?'No bounce yet':`Bounce at t ≈ ${fmt(bounceTime,3)}`):'Inactive';
  $('bounceNote').textContent=mode==='lqc'?'Effective LQC correction is enabled; ρ approaches ρc at the bounce.':'The baseline model has no LQC correction and no built-in bounce.';
  $('runStatus').textContent=integrationMessage;$('runNote').textContent=stopReason;
 }
@@ -767,8 +767,8 @@ function drawLung(){
  const glow=(x,y,r,color)=>{const g=c.createRadialGradient(x,y,2,x,y,r);g.addColorStop(0,color);g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();};
  glow(leftX,cy,100,'rgba(121,170,255,.17)');glow(rightX,cy,100,'rgba(243,139,189,.15)');glow(mid,cy,115,`rgba(107,224,230,${.10+pulse*.11})`);
  const orb=(x,y,r,stroke,fill,label,sub)=>{c.fillStyle=fill;c.strokeStyle=stroke;c.lineWidth=1.5;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();c.stroke();c.strokeStyle=stroke+'55';c.lineWidth=1;c.beginPath();c.arc(x,y,r+8,0,Math.PI*2);c.stroke();c.fillStyle='#e6f0fa';c.font='700 13px system-ui';c.textAlign='center';c.fillText(label,x,y-3);c.fillStyle='#92abc2';c.font='10px system-ui';c.fillText(sub,x,y+14);};
- orb(leftX,cy,38+clamp(Math.log10(Math.max(d.qA,1e-15)/.02+1)*9,0,12),'#79aaff','rgba(39,77,120,.35)','SEKTOR A','qA '+fmt(d.qA,4));
- orb(rightX,cy,38+clamp(Math.log10(Math.max(d.qB,1e-15)/.015+1)*9,0,12),'#f38bbd','rgba(107,46,87,.30)','SEKTOR B','qB '+fmt(d.qB,4));
+ orb(leftX,cy,38+clamp(Math.log10(Math.max(d.qA,1e-15)/.02+1)*9,0,12),'#79aaff','rgba(39,77,120,.35)','SECTOR A','qA '+fmt(d.qA,4));
+ orb(rightX,cy,38+clamp(Math.log10(Math.max(d.qB,1e-15)/.015+1)*9,0,12),'#f38bbd','rgba(107,46,87,.30)','SECTOR B','qB '+fmt(d.qB,4));
  const core=22+amplitude*11;
  c.save();c.translate(mid,cy);c.rotate(d.chi*1.1);
  for(let k=0;k<3;k++){c.strokeStyle=`rgba(107,224,230,${.55-k*.13})`;c.lineWidth=1.3;c.beginPath();c.ellipse(0,0,core+11*k,core*.58+8*k,0,0,Math.PI*2);c.stroke();}
