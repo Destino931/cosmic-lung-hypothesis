@@ -204,7 +204,7 @@ select{width:100%;background:#0a1726;border:1px solid var(--line);border-radius:
 #tabSandbox .universe-sandbox{margin:0}
 #tabSandbox .universe-load-message{display:flex;align-items:center;justify-content:center;gap:10px}
 #tabSandbox .universe-load-message .btn{margin-left:8px}
-@media(max-width:760px){.tab-nav{top:0;gap:4px;padding:6px}.tab-nav button{padding:10px 6px;font-size:9px;line-height:1.35}.tab-nav button span{display:block}.tab-nav button strong{display:block}.#tabHypotheses .hypothesis-module-grid{grid-template-columns:1fr}}
+@media(max-width:760px){.tab-nav{top:0;gap:4px;padding:6px}.tab-nav button{padding:10px 6px;font-size:9px;line-height:1.35}.tab-nav button span{display:block}.tab-nav button strong{display:block}#tabHypotheses .hypothesis-module-grid{grid-template-columns:1fr}}
 @media(max-width:560px){.tab-nav{margin-left:-2px;margin-right:-2px}.accordion-card>summary{padding:13px 12px}.accordion-content{padding:0 12px 13px}}
 
 </style>
@@ -339,7 +339,7 @@ select{width:100%;background:#0a1726;border:1px solid var(--line);border-radius:
       <div class="panel-head"><h3>Modellparameter</h3><span class="sub">dimensionslos</span></div>
       <div class="controls">
         <section class="control-section">
-          <div class="section-title">Skalarfeld <span>Action P(X, χ)</span></div>
+          <div class="section-title">Scalar field <span>action P(X, χ)</span></div>
           <div class="control"><div class="control-top"><label for="beta">Coupling β</label><output class="value" id="betaVal">0.50</output></div><input id="beta" type="range" min="0" max="1.5" step="0.01" value="0.5"><div class="range-limits"><span>0</span><span>1.5</span></div></div>
           <div class="control"><div class="control-top"><label for="mass">Field mass m</label><output class="value" id="massVal">2.00</output></div><input id="mass" type="range" min="0.2" max="4" step="0.05" value="2"><div class="range-limits"><span>0.2</span><span>4</span></div></div>
           <div class="control"><div class="control-top"><label for="lambda">Self-coupling λ</label><output class="value" id="lambdaVal">0.10</output></div><input id="lambda" type="range" min="0" max="0.8" step="0.01" value="0.1"><div class="range-limits"><span>0</span><span>0.8</span></div></div>
@@ -402,7 +402,7 @@ select{width:100%;background:#0a1726;border:1px solid var(--line);border-radius:
           <div class="compare-metric"><div class="label">Δ ln(a) · Modell − ΛCDM</div><div class="num" id="cmpDelta">0.000</div><div class="note">Expansion-shape deviation</div></div>
         </div>
         <div class="chart-grid compare-charts">
-          <div class="chart-card"><div class="chart-title"><h4>Expansion · ln(a/a₀)</h4><span>Δt (Gyr) · gleiche Anfangs-H₀-Normierung</span></div><canvas id="chartCompareA"></canvas><div class="chart-legend"><span><i class="legend-dot" style="background:#6be0e6"></i>Cosmic Lung</span><span><i class="legend-dot" style="background:#f6bd65"></i>ΛCDM</span></div></div>
+          <div class="chart-card"><div class="chart-title"><h4>Expansion · ln(a/a₀)</h4><span>Δt (Gyr) · same initial-H₀ normalization</span></div><canvas id="chartCompareA"></canvas><div class="chart-legend"><span><i class="legend-dot" style="background:#6be0e6"></i>Cosmic Lung</span><span><i class="legend-dot" style="background:#f6bd65"></i>ΛCDM</span></div></div>
           <div class="chart-card"><div class="chart-title"><h4>Hubble-Verlauf · H / |H₀|</h4><span>Δt (Gyr) · dimensionslos normiert</span></div><canvas id="chartCompareH"></canvas><div class="chart-legend"><span><i class="legend-dot" style="background:#6be0e6"></i>Cosmic Lung</span><span><i class="legend-dot" style="background:#f6bd65"></i>ΛCDM</span></div></div>
         </div>
         <div class="compare-legend"><span><i class="legend-line" style="background:#6be0e6"></i>Cosmic Lung toy model</span><span><i class="legend-line" style="background:#f6bd65"></i>Flat ΛCDM, Planck 2018</span><span id="cmpTimeNote">The time axis is calibrated from the initial |H|.</span></div>
@@ -595,7 +595,7 @@ select{width:100%;background:#0a1726;border:1px solid var(--line);border-radius:
     </div>
   </section>
 
-  <footer class="footer"><strong>COSMIC LUNG LAB · BROWSER v2.0</strong> · Local browser simulation · MPl = 1 · dimensionslose Modellparameter<br>Basismodell nach der mathematischen Entwicklung v2.3; ΛCDM ist eine normierte Referencekurve; 3D-Gitter ist eine schematische Darstellung; LQC und Schwarzloch-Diagnostik sind getrennte Zusatzmodule.</footer>
+  <footer class="footer"><strong>COSMIC LUNG LAB · BROWSER v2.0</strong> · Local browser simulation · MPl = 1 · dimensionless model parameters<br>Baseline model following the v2.3 mathematical development; ΛCDM is a normalized reference curve; the 3D grid is schematic; LQC and the black-hole diagnostic are separate extensions.</footer>
 </div>
 <div class="toast" id="toast"></div>
 <script>
@@ -678,7 +678,7 @@ function buildComparison(){
  });
  comparisonMeta={...pars,Hsim0,gyrPerSim};comparisonReady=true;
  $('cmpOl').textContent=fmt(pars.Ol,3);$('cmpAge').textContent=fmt(pars.ageGyr,2)+' Gyr';
- $('cmpTimeNote').textContent=`1 Simulationseinheit = ${fmt(gyrPerSim,3)} Gyr (aus |H(t₀)| kalibriert).`;
+ $('cmpTimeNote').textContent=`1 simulation unit = ${fmt(gyrPerSim,3)} Gyr (calibrated from |H(t₀)|).`;
 }
 
 function runSimulation(){
@@ -705,7 +705,7 @@ function runSimulation(){
   for(let i=0;i<n;i++){
     const prevH=y[5];
     const yn=rk4(y,dt,p,mode);
-    if(!yn.every(Number.isFinite)){stopReason='Numerische Integration beendet: nicht-endliche Werte.';break;}
+    if(!yn.every(Number.isFinite)){stopReason='Numerical integration stopped: non-finite values.';break;}
     y=yn;const e=evaluate(y,p,mode),t=(i+1)*dt;
     if(mode==='lqc' && bounceTime===null && prevH<0 && y[5]>=0){bounceTime=t;}
     if(y[0]<=.012){stopReason='Stopped: the scale factor is approaching the classical collapse limit in this run.';push(t,y);break;}
@@ -735,7 +735,7 @@ function renderReadouts(){
  const eps=1e-5;
  if(d.u>eps){$('directionTitle').textContent='χ increasing · positive A source';$('directionNote').textContent='qA increases and qB decreases (for β > 0). The field χ mediates the opposite source terms.';$('directionDot').className='status-dot';$('stagePhase').textContent='χ increasing · qA ↑ · qB ↓';}
  else if(d.u< -eps){$('directionTitle').textContent='χ decreasing · positive B source';$('directionNote').textContent='qA decreases and qB increases (for β > 0). The direction of field motion has reversed.';$('directionDot').className='status-dot warn';$('stagePhase').textContent='χ decreasing · qA ↓ · qB ↑';}
- else{$('directionTitle').textContent='Feld-Turning point';$('directionNote').textContent='Bei χ̇ ≈ 0 sind die momentanen Austauschquellen klein; nahe dem Turning point kann die Richtung wechseln.';$('directionDot').className='status-dot warn';$('stagePhase').textContent='Feld am Turning point';}
+ else{$('directionTitle').textContent='Feld-Turning point';$('directionNote').textContent='When χ̇ ≈ 0, the instantaneous exchange sources are small; the direction can change near the turning point.';$('directionDot').className='status-dot warn';$('stagePhase').textContent='Field at turning point';}
  const stable=d.PX>0&&d.D>0&&d.cs2>0&&d.cs2<=1.000001;
  $('stabilityDot').className='status-dot'+(stable?'':' bad');$('stabilityTitle').textContent=stable?'No ghost or gradient instability warning':'Stability condition violated';$('stabilityNote').textContent=`Pₓ = ${fmt(d.PX,4)} · D = ${fmt(d.D,4)} · cₛ² = ${fmt(d.cs2,4)}.`;
  $('bounceRead').textContent=mode==='lqc'?(bounceTime===null?'No bounce yet':`Bounce bei t ≈ ${fmt(bounceTime,3)}`):'Inactive';
@@ -867,7 +867,7 @@ function renderAll(){
  const rho0=data[0]?.rho||1;
  drawChart($('chartEnergy'),[{name:'ρA',color:'#79aaff',values:d=>d.rA/rho0},{name:'ρB',color:'#f38bbd',values:d=>d.rB/rho0},{name:'ρχ',color:'#6be0e6',values:d=>d.rhoChi/rho0}],{});
 }
-function setMode(m){mode=m;document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));$('lqcControls').hidden=m!=='lqc';$('stageMode').textContent=m==='lqc'?'LQC · EFFEKTIV':'GR · BASELINE';$('hChartLabel').textContent=m==='lqc'?'effektive LQC-Gleichung':'classical GR';if(m==='lqc')$('branch').value='-1';else $('branch').value='1';runSimulation();}
+function setMode(m){mode=m;document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));$('lqcControls').hidden=m!=='lqc';$('stageMode').textContent=m==='lqc'?'LQC · EFFEKTIV':'GR · BASELINE';$('hChartLabel').textContent=m==='lqc'?'effective LQC equation':'classical GR';if(m==='lqc')$('branch').value='-1';else $('branch').value='1';runSimulation();}
 function preset(name){
  if(name==='reference'){Object.entries(defaults).forEach(([k,v])=>$(k).value=v);setMode('gr');$('branch').value='1';}
  if(name==='strong'){ $('beta').value=1.15;$('mass').value=1.45;$('lambda').value=.18;$('eta').value=.12;$('scaleM').value=2;$('chi0').value=.22;$('u0').value=0;$('rhoA').value=.025;$('rhoB').value=.02;$('duration').value=100;setMode('gr');}
@@ -876,7 +876,7 @@ function preset(name){
  syncLabels();runSimulation();
 }
 function download(name,content,type){const blob=new Blob([content],{type});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1200);}
-function exportCSV(){if(!data.length){showToast('Calculate a simulation first.');return;}const header=['t_sim','t_LCDM_Gyr','a','a_LCDM','ln_a_ratio','ln_a_LCDM','chi','chi_dot','rho_A','rho_B','rho_chi','H','H_over_H0','H_LCDM_over_H0','cs2','q_A_comoving','q_B_comoving','invariant_ratio'];const rows=data.map(d=>[d.t,d.compareGyr,d.a,d.compareALcdm,d.compareLnA,d.compareLnALcdm,d.chi,d.u,d.rA,d.rB,d.rhoChi,d.H,d.compareH,d.compareHLcdm,d.cs2,d.qA,d.qB,d.invRatio].map(x=>Number(x).toPrecision(12)).join(';'));download('cosmic_lung_simulation.csv','\ufeff'+header.join(';')+'\n'+rows.join('\n'),'text/csv;charset=utf-8');showToast('CSV-Zeitreihe exportiert.');}
+function exportCSV(){if(!data.length){showToast('Calculate a simulation first.');return;}const header=['t_sim','t_LCDM_Gyr','a','a_LCDM','ln_a_ratio','ln_a_LCDM','chi','chi_dot','rho_A','rho_B','rho_chi','H','H_over_H0','H_LCDM_over_H0','cs2','q_A_comoving','q_B_comoving','invariant_ratio'];const rows=data.map(d=>[d.t,d.compareGyr,d.a,d.compareALcdm,d.compareLnA,d.compareLnALcdm,d.chi,d.u,d.rA,d.rB,d.rhoChi,d.H,d.compareH,d.compareHLcdm,d.cs2,d.qA,d.qB,d.invRatio].map(x=>Number(x).toPrecision(12)).join(';'));download('cosmic_lung_simulation.csv','\ufeff'+header.join(';')+'\n'+rows.join('\n'),'text/csv;charset=utf-8');showToast('CSV time series exported.');}
 function exportConfig(){const cfg={model:mode,branch:Number($('branch').value),parameters:getParams(),lcdmReference:{H0_km_s_Mpc:Number($('lcdmH0').value),Omega_m:Number($('lcdmOm').value),Omega_Lambda:1-Number($('lcdmOm').value),source:'Planck Collaboration 2018 results VI, A&A 641 A6, doi:10.1051/0004-6361/201833910'},notes:'Dimensionless pedagogical toy model. LCDM curve is a late-time flat matter+Lambda reference, normalized only to the initial absolute Hubble rate; not a data fit. LQC correction is a separate effective closure, not derived from the scalar action.'};download('cosmic_lung_parameters.json',JSON.stringify(cfg,null,2),'application/json');showToast('Parameterkonfiguration exportiert.');}
 function blackHoleDiagnostic(){
  const M=Number($('bhMass').value),z=Number($('gbCoupling').value),m=getParams().mass;
@@ -888,8 +888,8 @@ function blackHoleDiagnostic(){
 }
 function drawSimpleCurve(canvas,xs,ys){const rect=canvas.getBoundingClientRect(),w=Math.max(260,rect.width),h=Math.max(120,rect.height),dpr=devicePixelRatio||1;canvas.width=w*dpr;canvas.height=h*dpr;const c=canvas.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);const p={l:42,r:12,t:10,b:24},pw=w-p.l-p.r,ph=h-p.t-p.b;let min=Math.min(0,...ys),max=Math.max(0,...ys);if(max-min<1e-9)max=min+1;let pad=(max-min)*.12;min-=pad;max+=pad;const X=i=>p.l+i/120*pw,Y=v=>p.t+(max-v)/(max-min)*ph;c.font='9px system-ui';c.textAlign='right';c.fillStyle='#7b91a8';for(let j=0;j<=4;j++){let v=max-(max-min)*j/4,yy=Y(v);c.strokeStyle='rgba(117,145,172,.16)';c.beginPath();c.moveTo(p.l,yy);c.lineTo(w-p.r,yy);c.stroke();c.fillText(fmt(v,2),p.l-6,yy+3);}if(min<0&&max>0){c.strokeStyle='rgba(246,189,101,.7)';c.setLineDash([4,4]);c.beginPath();c.moveTo(p.l,Y(0));c.lineTo(w-p.r,Y(0));c.stroke();c.setLineDash([]);}c.strokeStyle='#6be0e6';c.lineWidth=2;c.beginPath();ys.forEach((v,i)=>i?c.lineTo(X(i),Y(v)):c.moveTo(X(i),Y(v)));c.stroke();c.fillStyle='#7b91a8';c.textAlign='left';c.fillText('r / rₛ = 1',p.l,h-5);c.textAlign='right';c.fillText('5',w-p.r,h-5);}
 function resize(){renderAll();blackHoleDiagnostic();drawHypothesisModules();}
-ids.forEach(id=>$(id).addEventListener('input',()=>{syncLabels();if(id==='mass')blackHoleDiagnostic();$('runStatus').textContent='Parameters changed';$('runNote').textContent='Klicke auf „Recalculate“, um die Zeitreihe mit den neuen Werten zu integrieren.';}));
-$('branch').addEventListener('change',()=>{$('runStatus').textContent='Initial branch changed';$('runNote').textContent='Klicke auf „Recalculate“, um den gewählten Expansions- oder Kontraktionszweig zu verwenden.';});
+ids.forEach(id=>$(id).addEventListener('input',()=>{syncLabels();if(id==='mass')blackHoleDiagnostic();$('runStatus').textContent='Parameters changed';$('runNote').textContent='Click “Recalculate” to integrate the time series with the updated values.';}));
+$('branch').addEventListener('change',()=>{$('runStatus').textContent='Initial branch changed';$('runNote').textContent='Click “Recalculate” to use the selected expansion or contraction branch.';});
 $('bhMass').addEventListener('input',()=>{syncLabels();blackHoleDiagnostic();});$('gbCoupling').addEventListener('input',()=>{syncLabels();blackHoleDiagnostic();});
 $('lcdmH0').addEventListener('input',()=>{syncLabels();buildComparison();renderAll();});
 $('lcdmOm').addEventListener('input',()=>{syncLabels();buildComparison();renderAll();});
