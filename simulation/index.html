@@ -1287,7 +1287,7 @@ try{
  const maxStellarCount=720;let stellarCount=720;const stellarPos=new Float32Array(maxStellarCount*3),stellarVel=new Float32Array(maxStellarCount*3),stellarColor=new Float32Array(maxStellarCount*3),stellarAlive=new Uint8Array(maxStellarCount).fill(1),stellarHost=new Uint8Array(maxStellarCount);
  const stellarPalette=[new T.Color(0x9acfff),new T.Color(0xffc28e),new T.Color(0xc2a5ff)];
  for(let i=0;i<stellarCount;i++){
-  const bi=Math.floor(i/(stellarCount/3)),body=bodies[bi],r=1.5+Math.pow(rand(),.72)*(bi===2?5.4:7.1),a=rand()*Math.PI*2;
+  const bi=i%3,body=bodies[bi],r=1.5+Math.pow(rand(),.72)*(bi===2?5.4:7.1),a=rand()*Math.PI*2;
   const x=Math.cos(a)*r,y=gaussian()*.12,z=Math.sin(a)*r;
   const soft=1.55,Gstar=.8,v=Math.sqrt(Gstar*body.mass*r*r/Math.pow(r*r+soft*soft,1.5));
   const k=i*3;stellarHost[i]=bi;stellarPos[k]=body.pos.x+x;stellarPos[k+1]=body.pos.y+y;stellarPos[k+2]=body.pos.z+z;
@@ -1295,8 +1295,8 @@ try{
   const col=stellarPalette[bi].clone().lerp(new T.Color(0xffe6bd),rand()*.45);stellarColor[k]=col.r;stellarColor[k+1]=col.g;stellarColor[k+2]=col.b;
  }
  const stellarGeo=new T.BufferGeometry();stellarGeo.setAttribute('position',new T.BufferAttribute(stellarPos,3).setUsage(T.DynamicDrawUsage));stellarGeo.setAttribute('color',new T.BufferAttribute(stellarColor,3));
- // Interleave the three host galaxies in the draw index so lower presets retain all systems.
- const stellarDrawOrder=new Uint16Array(maxStellarCount);for(let n=0;n<maxStellarCount/3;n++)for(let g=0;g<3;g++)stellarDrawOrder[n*3+g]=g*(maxStellarCount/3)+n;stellarGeo.setIndex(new T.BufferAttribute(stellarDrawOrder,1));stellarGeo.setDrawRange(0,stellarCount);
+ // Stellar arrays are interleaved by host galaxy, so lower draw ranges preserve all three systems.
+ stellarGeo.setDrawRange(0,stellarCount);
  const stellarField=new T.Points(stellarGeo,new T.PointsMaterial({size:.105,vertexColors:true,transparent:true,opacity:.94,sizeAttenuation:true,depthWrite:false,blending:T.AdditiveBlending}));stellarField.frustumCulled=false;root.add(stellarField);
  const initialStellarPos=stellarPos.slice(),initialStellarVel=stellarVel.slice(),initialStellarAlive=stellarAlive.slice();
  const allGalaxyBodies=bodies.slice();allGalaxyBodies.forEach(b=>{b.baseMass=b.mass;b.baseScale=b.group.scale.x;});const initialGalaxyPositions=allGalaxyBodies.map(b=>b.pos.clone()),initialGalaxyVelocities=allGalaxyBodies.map(b=>b.vel.clone());
