@@ -249,10 +249,16 @@ select{width:100%;background:#0a1726;border:1px solid var(--line);border-radius:
         <label class="universe-speed-label">TIME SCALE <output id="universeSpeedValue">5.0×</output>
           <input id="universeSpeed" type="range" min="0.2" max="20" step="0.2" value="5">
         </label>
+        <label class="universe-select-label">STAR COUNT
+          <select id="universeStarQuality"><option value="240">240 · Low</option><option value="480" selected>480 · Balanced</option><option value="720">720 · High</option></select>
+        </label>
+        <label class="universe-select-label">RENDER QUALITY
+          <select id="universeRenderQuality"><option value="performance">Performance</option><option value="balanced" selected>Balanced</option><option value="quality">Quality</option></select>
+        </label>
       </div>
     </div>
     <div class="evolution-bar" aria-label="Live gravitational evolution diagnostics">
-      <div class="evolution-stat"><span>LIVE STAR TRACERS</span><strong id="evoStarCount">1,800</strong><small>Leapfrog-integrated gravitating tracers</small></div>
+      <div class="evolution-stat"><span>LIVE STAR TRACERS</span><strong id="evoStarCount">720</strong><small>Leapfrog-integrated gravitating tracers</small></div>
       <div class="evolution-stat"><span>GRAVITY SOLVER</span><strong id="evoSolver">3 galaxy cores + stellar tracers</strong><small>Barnes–Hut stellar self-gravity · softened galaxy potentials · adaptive substeps</small></div>
       <div class="evolution-stat"><span>GALAXY ENCOUNTERS</span><strong id="evoEncounter">No close encounter</strong><small id="evoEncounterNote">Tidal interaction evolves continuously</small></div>
       <div class="evolution-stat"><span>INTEGRATION TIME</span><strong id="evoTime">0.00 model units</strong><small id="evoStepNote">Velocity-Verlet / leapfrog integration</small></div>
@@ -1278,7 +1284,7 @@ try{
  addOrbitCloud(gA,64);
  // Dynamical stellar tracer population: leapfrog-integrated in the evolving
  // softened galaxy-centre potential with Barnes–Hut stellar self-gravity.
- const stellarCount=720,stellarPos=new Float32Array(stellarCount*3),stellarVel=new Float32Array(stellarCount*3),stellarColor=new Float32Array(stellarCount*3),stellarAlive=new Uint8Array(stellarCount).fill(1),stellarHost=new Uint8Array(stellarCount);
+ const maxStellarCount=720;let stellarCount=720;const stellarPos=new Float32Array(maxStellarCount*3),stellarVel=new Float32Array(maxStellarCount*3),stellarColor=new Float32Array(maxStellarCount*3),stellarAlive=new Uint8Array(maxStellarCount).fill(1),stellarHost=new Uint8Array(maxStellarCount);
  const stellarPalette=[new T.Color(0x9acfff),new T.Color(0xffc28e),new T.Color(0xc2a5ff)];
  for(let i=0;i<stellarCount;i++){
   const bi=Math.floor(i/(stellarCount/3)),body=bodies[bi],r=1.5+Math.pow(rand(),.72)*(bi===2?5.4:7.1),a=rand()*Math.PI*2;
@@ -1289,6 +1295,8 @@ try{
   const col=stellarPalette[bi].clone().lerp(new T.Color(0xffe6bd),rand()*.45);stellarColor[k]=col.r;stellarColor[k+1]=col.g;stellarColor[k+2]=col.b;
  }
  const stellarGeo=new T.BufferGeometry();stellarGeo.setAttribute('position',new T.BufferAttribute(stellarPos,3).setUsage(T.DynamicDrawUsage));stellarGeo.setAttribute('color',new T.BufferAttribute(stellarColor,3));
+ // Interleave the three host galaxies in the draw index so lower presets retain all systems.
+ const stellarDrawOrder=new Uint16Array(maxStellarCount);for(let n=0;n<maxStellarCount/3;n++)for(let g=0;g<3;g++)stellarDrawOrder[n*3+g]=g*(maxStellarCount/3)+n;stellarGeo.setIndex(new T.BufferAttribute(stellarDrawOrder,1));stellarGeo.setDrawRange(0,stellarCount);
  const stellarField=new T.Points(stellarGeo,new T.PointsMaterial({size:.105,vertexColors:true,transparent:true,opacity:.94,sizeAttenuation:true,depthWrite:false,blending:T.AdditiveBlending}));stellarField.frustumCulled=false;root.add(stellarField);
  const initialStellarPos=stellarPos.slice(),initialStellarVel=stellarVel.slice(),initialStellarAlive=stellarAlive.slice();
  const allGalaxyBodies=bodies.slice();allGalaxyBodies.forEach(b=>{b.baseMass=b.mass;b.baseScale=b.group.scale.x;});const initialGalaxyPositions=allGalaxyBodies.map(b=>b.pos.clone()),initialGalaxyVelocities=allGalaxyBodies.map(b=>b.vel.clone());
@@ -1414,6 +1422,7 @@ try{
  function updateCamera(){pitch=Math.max(.12,Math.min(1.48,pitch));camera.position.set(target.x+camRadius*Math.sin(pitch)*Math.sin(yaw),target.y+camRadius*Math.cos(pitch),target.z+camRadius*Math.sin(pitch)*Math.cos(yaw));camera.lookAt(target);}
  updateCamera();
  function resize(){const r=canvas.getBoundingClientRect(),w=Math.max(1,r.width),h=Math.max(1,r.height);renderer.setSize(w,h,false);lensTarget.setSize(Math.max(1,Math.floor(w*renderer.getPixelRatio())),Math.max(1,Math.floor(h*renderer.getPixelRatio())));camera.aspect=w/h;camera.updateProjectionMatrix();}
+ function applyPerformanceSettings(){const stars=Number($('universeStarQuality').value);stellarCount=Math.max(240,Math.min(maxStellarCount,stars));stellarGeo.setDrawRange(0,stellarCount);const mode=$('universeRenderQuality').value,ratioCap=mode==='performance'?.65:mode==='quality'?1.2:.9;renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,ratioCap));stellarField.material.size=mode==='performance'?.085:mode==='quality'?.12:.105;resize();txt('evoStarCount',stellarCount+' active tracers');}
  const observer=new ResizeObserver(resize);observer.observe(canvas.parentElement);resize();
  function updateLensing(){const aspect=canvas.clientWidth/Math.max(1,canvas.clientHeight);for(let i=0;i<3;i++){const p=bodies[i].bh.group.getWorldPosition(new T.Vector3()).project(camera);lensUniforms.uLens.value[i].set((p.x+1)*.5,(p.y+1)*.5,aspect);lensUniforms.uRadius.value[i]=(p.z>-1&&p.z<1)?Math.min(.035,Math.max(.004,(bodies[i].mass*.0525)/Math.max(8,camRadius))):0;}}
  canvas.addEventListener('pointerdown',e=>{dragging=true;moved=false;downX=lastX=e.clientX;downY=lastY=e.clientY;canvas.setPointerCapture(e.pointerId);});
@@ -1506,7 +1515,7 @@ try{
  $('universeReset').addEventListener('click',reset);$('universeScenario').addEventListener('change',reset);
  $('universeAuto').addEventListener('click',()=>{auto=!auto;$('universeAuto').textContent=auto?'⟳ Auto orbit: On':'⟳ Auto orbit: Off';});
  $('universeFullscreen').addEventListener('click',()=>{const el=$('universeViewport');if(!document.fullscreenElement&&el.requestFullscreen)el.requestFullscreen();else if(document.exitFullscreen)document.exitFullscreen();});
- $('universeSpeed').addEventListener('input',labels);
+ $('universeSpeed').addEventListener('input',labels);$('universeStarQuality').addEventListener('change',applyPerformanceSettings);$('universeRenderQuality').addEventListener('change',applyPerformanceSettings);applyPerformanceSettings();
  $('uToggleSuperfluid').addEventListener('click',()=>feature('uToggleSuperfluid','superfluid',!features.superfluid));
  $('uToggleSonic').addEventListener('click',()=>feature('uToggleSonic','sonic',!features.sonic));
  $('uTogglePortal').addEventListener('click',()=>feature('uTogglePortal','portal',!features.portal));
