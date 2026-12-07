@@ -222,7 +222,7 @@ select{width:100%;background:#0a1726;border:1px solid var(--line);border-radius:
       <div class="evolution-stat"><span>GALAXY ENCOUNTERS</span><strong id="evoEncounter">No close encounter</strong><small id="evoEncounterNote">Tidal interaction evolves continuously</small></div>
       <div class="evolution-stat"><span>INTEGRATION TIME</span><strong id="evoTime">0.00 model units</strong><small id="evoStepNote">Velocity-Verlet / leapfrog integration</small></div>
     </div>
-    <div class="evolution-note"><strong>PHYSICS SCOPE:</strong> Galaxy centres are mutually integrated as a softened Newtonian N-body system. The star field consists of gravitational test particles moving in the time-dependent potential of those galaxies; star–star self-gravity, gas dynamics, stellar evolution and relativistic merger dynamics are not yet included.</div>
+    <div class="evolution-note"><strong>PHYSICS SCOPE:</strong> Galaxy centres are integrated as a softened Newtonian N-body system. Stellar population tracers now interact through a Barnes–Hut tree; close stellar collisions are intentionally not treated as hard-sphere impacts because galactic stars are effectively collisionless. Central black holes use a Paczynski–Wiita pseudo-potential and an illustrative capture radius—not a full general-relativistic spacetime solver. Gas dynamics, stellar evolution, radiation transport and relativistic galaxy mergers remain excluded.</div>
     <div class="universe-layout">
       <div class="universe-viewport" id="universeViewport">
         <canvas id="universeCanvas" aria-label="Interactive three-dimensional model of galaxies, stars and black holes"></canvas>
@@ -1169,7 +1169,7 @@ try{
  addOrbitCloud(gA,64);
  // Dynamical stellar tracer population: leapfrog-integrated in the evolving
  // softened Newtonian potential of all galaxy centres (no star-star gravity).
- const stellarCount=480,stellarPos=new Float32Array(stellarCount*3),stellarVel=new Float32Array(stellarCount*3),stellarColor=new Float32Array(stellarCount*3);
+ const stellarCount=1800,stellarPos=new Float32Array(stellarCount*3),stellarVel=new Float32Array(stellarCount*3),stellarColor=new Float32Array(stellarCount*3),stellarAlive=new Uint8Array(stellarCount).fill(1);
  const stellarPalette=[new T.Color(0x9acfff),new T.Color(0xffc28e),new T.Color(0xc2a5ff)];
  for(let i=0;i<stellarCount;i++){
   const bi=Math.floor(i/(stellarCount/3)),body=bodies[bi],r=1.5+Math.pow(rand(),.72)*(bi===2?5.4:7.1),a=rand()*Math.PI*2;
@@ -1181,27 +1181,74 @@ try{
  }
  const stellarGeo=new T.BufferGeometry();stellarGeo.setAttribute('position',new T.BufferAttribute(stellarPos,3).setUsage(T.DynamicDrawUsage));stellarGeo.setAttribute('color',new T.BufferAttribute(stellarColor,3));
  const stellarField=new T.Points(stellarGeo,new T.PointsMaterial({size:.105,vertexColors:true,transparent:true,opacity:.94,sizeAttenuation:true,depthWrite:false,blending:T.AdditiveBlending}));root.add(stellarField);
- const initialStellarPos=stellarPos.slice(),initialStellarVel=stellarVel.slice();
+ const initialStellarPos=stellarPos.slice(),initialStellarVel=stellarVel.slice(),initialStellarAlive=stellarAlive.slice();
  const allGalaxyBodies=bodies.slice();allGalaxyBodies.forEach(b=>{b.baseMass=b.mass;b.baseScale=b.group.scale.x;});
  let mergerCount=0,encounterText='No close encounter',evoSteps=0;
- const starAccel=(x,y,z)=>{
-  let ax=0,ay=0,az=0;const G=.8,soft=1.55;
-  for(const b of bodies){const dx=b.pos.x-x,dy=b.pos.y-y,dz=b.pos.z-z,inv=G*b.mass/Math.pow(dx*dx+dy*dy+dz*dz+soft*soft,1.5);ax+=dx*inv;ay+=dy*inv;az+=dz*inv;}
-  return [ax,ay,az];
- };
+ // Barnes-Hut octree: collisionless stellar N-body gravity.
+ // Each tracer represents a stellar population parcel, not a literal star.
+ const BH_THETA=.62,STAR_MASS=.0012,STAR_SOFTENING=.16,GRAVITY=.8;
+ let treeNodeCount=0,capturedStars=0,treeLastBuildMs=0;
+ function buildBarnesHut(){
+  const ids=[];for(let i=0;i<stellarCount;i++)if(stellarAlive[i])ids.push(i);
+  if(!ids.length)return null;
+  let minX=Infinity,minY=Infinity,minZ=Infinity,maxX=-Infinity,maxY=-Infinity,maxZ=-Infinity;
+  for(const i of ids){const k=i*3,x=stellarPos[k],y=stellarPos[k+1],z=stellarPos[k+2];minX=Math.min(minX,x);minY=Math.min(minY,y);minZ=Math.min(minZ,z);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);maxZ=Math.max(maxZ,z);}
+  const half=Math.max(maxX-minX,maxY-minY,maxZ-minZ,1)*.50001+.001;
+  const cx=(minX+maxX)/2,cy=(minY+maxY)/2,cz=(minZ+maxZ)/2;treeNodeCount=0;
+  function makeNode(list,x,y,z,h,depth){
+   const node={x,y,z,h,m:list.length*STAR_MASS,cx:0,cy:0,cz:0,children:null,ids:null};treeNodeCount++;
+   if(list.length<=8||depth>=18||h<STAR_SOFTENING*.35){
+    node.ids=list;for(const i of list){const k=i*3;node.cx+=stellarPos[k];node.cy+=stellarPos[k+1];node.cz+=stellarPos[k+2];}
+    const n=Math.max(1,list.length);node.cx/=n;node.cy/=n;node.cz/=n;return node;
+   }
+   const bins=Array.from({length:8},()=>[]);
+   for(const i of list){const k=i*3,oct=(stellarPos[k]>=x?1:0)|(stellarPos[k+1]>=y?2:0)|(stellarPos[k+2]>=z?4:0);bins[oct].push(i);}
+   node.children=[];let total=0;
+   for(let o=0;o<8;o++)if(bins[o].length){const child=makeNode(bins[o],x+((o&1)?h/2:-h/2),y+((o&2)?h/2:-h/2),z+((o&4)?h/2:-h/2),h/2,depth+1);node.children.push(child);node.cx+=child.cx*child.m;node.cy+=child.cy*child.m;node.cz+=child.cz*child.m;total+=child.m;}
+   if(total){node.cx/=total;node.cy/=total;node.cz/=total;}return node;
+  }
+  return makeNode(ids,cx,cy,cz,half,0);
+ }
+ function treeAcceleration(node,index,x,y,z,out){
+  if(!node||!node.m)return;
+  const dx=node.cx-x,dy=node.cy-y,dz=node.cz-z,d2=dx*dx+dy*dy+dz*dz+STAR_SOFTENING*STAR_SOFTENING,d=Math.sqrt(d2);
+  if(node.ids){
+   for(const j of node.ids){if(j===index)continue;const q=j*3,rx=stellarPos[q]-x,ry=stellarPos[q+1]-y,rz=stellarPos[q+2]-z,inv=GRAVITY*STAR_MASS/Math.pow(rx*rx+ry*ry+rz*rz+STAR_SOFTENING*STAR_SOFTENING,1.5);out[0]+=rx*inv;out[1]+=ry*inv;out[2]+=rz*inv;}
+   return;
+  }
+  if(node.h*2/d<BH_THETA){const inv=GRAVITY*node.m/Math.pow(d2,1.5);out[0]+=dx*inv;out[1]+=dy*inv;out[2]+=dz*inv;return;}
+  for(const child of node.children)treeAcceleration(child,index,x,y,z,out);
+ }
+ function starAccel(index,x,y,z,tree){
+  const out=[0,0,0];
+  for(const b of bodies){
+   let dx=b.pos.x-x,dy=b.pos.y-y,dz=b.pos.z-z,r2=dx*dx+dy*dy+dz*dz;
+   const soft=1.55,inv=GRAVITY*b.mass/Math.pow(r2+soft*soft,1.5);out[0]+=dx*inv;out[1]+=dy*inv;out[2]+=dz*inv;
+   // Paczynski-Wiita pseudo-Newtonian potential around each central BH.
+   // It reproduces a Schwarzschild-like innermost stable-orbit scale, not full GR.
+   const mbh=b.mass*.035,rs=2*GRAVITY*mbh/(2.8*2.8),r=Math.sqrt(r2);
+   if(r>1.55*rs){const rp=Math.max(r-rs,rs*.55),fac=GRAVITY*mbh/(r*rp*rp);out[0]+=dx*fac;out[1]+=dy*fac;out[2]+=dz*fac;}
+  }
+  treeAcceleration(tree,index,x,y,z,out);return out;
+ }
+ function absorbNearHorizons(){
+  for(let i=0;i<stellarCount;i++)if(stellarAlive[i]){const k=i*3;for(const b of bodies){const dx=stellarPos[k]-b.pos.x,dy=stellarPos[k+1]-b.pos.y,dz=stellarPos[k+2]-b.pos.z,r=Math.hypot(dx,dy,dz),rs=2*GRAVITY*(b.mass*.035)/(2.8*2.8);if(r<1.55*rs){stellarAlive[i]=0;stellarPos[k]=stellarPos[k+1]=stellarPos[k+2]=1e5;capturedStars++;break;}}}
+ }
  function stellarStep(dt){
   if(!bodies.length)return;
-  const sub=Math.max(1,Math.min(10,Math.ceil(dt/.012))),h=dt/sub;
+  const sub=Math.max(1,Math.min(10,Math.ceil(dt/.006))),h=dt/sub;
   for(let step=0;step<sub;step++){
-   for(let i=0;i<stellarCount;i++){const k=i*3,x=stellarPos[k],y=stellarPos[k+1],z=stellarPos[k+2],a=starAccel(x,y,z);
-    stellarPos[k]+=stellarVel[k]*h+.5*a[0]*h*h;stellarPos[k+1]+=stellarVel[k+1]*h+.5*a[1]*h*h;stellarPos[k+2]+=stellarVel[k+2]*h+.5*a[2]*h*h;
-    const b=starAccel(stellarPos[k],stellarPos[k+1],stellarPos[k+2]);
-    stellarVel[k]+=.5*(a[0]+b[0])*h;stellarVel[k+1]+=.5*(a[1]+b[1])*h;stellarVel[k+2]+=.5*(a[2]+b[2])*h;
-   }
+   let t0=performance.now(),tree=buildBarnesHut();treeLastBuildMs=performance.now()-t0;
+   const ax=new Float32Array(stellarCount*3);
+   for(let i=0;i<stellarCount;i++)if(stellarAlive[i]){const k=i*3,a=starAccel(i,stellarPos[k],stellarPos[k+1],stellarPos[k+2],tree);ax[k]=a[0];ax[k+1]=a[1];ax[k+2]=a[2];}
+   for(let i=0;i<stellarCount;i++)if(stellarAlive[i]){const k=i*3;stellarPos[k]+=stellarVel[k]*h+.5*ax[k]*h*h;stellarPos[k+1]+=stellarVel[k+1]*h+.5*ax[k+1]*h*h;stellarPos[k+2]+=stellarVel[k+2]*h+.5*ax[k+2]*h*h;}
+   absorbNearHorizons();tree=buildBarnesHut();
+   for(let i=0;i<stellarCount;i++)if(stellarAlive[i]){const k=i*3,b=starAccel(i,stellarPos[k],stellarPos[k+1],stellarPos[k+2],tree);stellarVel[k]+=.5*(ax[k]+b[0])*h;stellarVel[k+1]+=.5*(ax[k+1]+b[1])*h;stellarVel[k+2]+=.5*(ax[k+2]+b[2])*h;}
+   evoSteps++;
   }
-  stellarGeo.attributes.position.needsUpdate=true;evoSteps+=sub;
+  stellarGeo.attributes.position.needsUpdate=true;
  }
- function detectGalaxyEncounters(){
+  function detectGalaxyEncounters(){
   let nearest=Infinity;
   for(let i=0;i<bodies.length;i++)for(let j=i+1;j<bodies.length;j++)nearest=Math.min(nearest,bodies[i].pos.distanceTo(bodies[j].pos));
   if(nearest<18)encounterText='Strong tidal encounter';
@@ -1312,11 +1359,11 @@ try{
   if(quantumPulse<=0){pulse.material.opacity=0;return;}quantumPulse=Math.max(0,quantumPulse-dt*.42);const a=pulseGeo.attributes.position;
   for(let i=0;i<pulseN;i++){const v=pulseVel[i],s=(1.15-quantumPulse)*2.8;a.setXYZ(i,-6+v.x*s,7+v.y*s,1+v.z*s);}a.needsUpdate=true;pulse.material.opacity=Math.min(.95,quantumPulse*1.7);microRing.scale.setScalar(1+Math.sin(elapsed*7)*.12);
  }
- function updateStats(){txt('uStatTime',simTime.toFixed(2)+' u');txt('uStatGalaxies',String(bodies.length));txt('uStatStars',String(stellarCount+64));txt('evoStarCount',String(stellarCount));txt('evoTime',simTime.toFixed(2)+' model units');txt('evoStepNote',''+evoSteps.toLocaleString('en-US')+' leapfrog substeps · '+bodies.length+' live galaxy centres');}
+ function updateStats(){txt('uStatTime',simTime.toFixed(2)+' u');txt('uStatGalaxies',String(bodies.length));txt('uStatStars',String(stellarCount+64));txt('evoStarCount',String(stellarCount));txt('evoTime',simTime.toFixed(2)+' model units');txt('evoStepNote',evoSteps.toLocaleString('en-US')+' leapfrog steps · Barnes–Hut · '+treeNodeCount+' nodes');txt('evoStarCount',(stellarCount-capturedStars)+' / '+stellarCount+' active · '+capturedStars+' horizon captures');}
  function reset(){
   bodies.splice(0,bodies.length,...allGalaxyBodies);
   allGalaxyBodies.forEach(b=>{if(b.group.parent!==root)root.attach(b.group);b.mass=b.baseMass;b.group.scale.setScalar(b.baseScale);});
-  stellarPos.set(initialStellarPos);stellarVel.set(initialStellarVel);stellarGeo.attributes.position.needsUpdate=true;
+  stellarPos.set(initialStellarPos);stellarVel.set(initialStellarVel);stellarAlive.set(initialStellarAlive);capturedStars=0;stellarGeo.attributes.position.needsUpdate=true;
   const s=$('universeScenario').value;
   const cfg=s==='approach'?[[[-10,0,0],[.018,0,.02]],[[11.5,1,-4],[-.17,0,.015]],[[-24,-4,14],[.04,.015,-.04]]]:
    s==='flyby'?[[[-10,0,0],[.015,0,.01]],[[20,0,-8],[-.12,0,.14]],[[-24,-4,14],[.04,.015,-.04]]]:
