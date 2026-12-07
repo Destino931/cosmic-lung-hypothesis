@@ -1210,8 +1210,16 @@ try{
  const T=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
  const scene=new T.Scene();scene.background=new T.Color(0x030811);scene.fog=new T.FogExp2(0x030811,.0019);
  const camera=new T.PerspectiveCamera(54,1,.1,450);
- const renderer=new T.WebGLRenderer({canvas:canvas,antialias:true,powerPreference:'high-performance'});
- renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.7));renderer.outputColorSpace=T.SRGBColorSpace;
+ const renderer=new T.WebGLRenderer({canvas:canvas,antialias:false,powerPreference:'high-performance'});
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.2));renderer.outputColorSpace=T.SRGBColorSpace;
+ // GPU screen-space lensing pass; this is a visual approximation, not full GR ray tracing.
+ const lensTarget=new T.WebGLRenderTarget(1,1,{depthBuffer:true,stencilBuffer:false});
+ const postScene=new T.Scene(),postCamera=new T.OrthographicCamera(-1,1,1,-1,0,1);
+ const lensUniforms={tDiffuse:{value:lensTarget.texture},uLens:{value:[new T.Vector3(2,2,1),new T.Vector3(2,2,1),new T.Vector3(2,2,1)]},uRadius:{value:[0,0,0]},uEnabled:{value:1.0}};
+ const lensMaterial=new T.ShaderMaterial({uniforms:lensUniforms,vertexShader:'varying vec2 vUv; void main(){vUv=uv;gl_Position=vec4(position,1.0);}',fragmentShader:`uniform sampler2D tDiffuse; uniform vec3 uLens[3]; uniform float uRadius[3]; uniform float uEnabled; varying vec2 vUv;
+ void main(){vec2 uv=vUv;float ring=0.0;float redshift=0.0;for(int i=0;i<3;i++){vec2 d=uv-uLens[i].xy;d.x*=uLens[i].z;float r=max(length(d),0.0008);float rs=uRadius[i];if(rs>0.0001){float influence=exp(-r*r/(rs*rs*22.0));uv+=normalize(d)*((rs*rs*0.075)/(r+rs*0.12))*uEnabled;ring=max(ring,exp(-pow((r-rs*1.55)/(rs*0.16+0.0005),2.0))*uEnabled);redshift=max(redshift,influence*uEnabled);}}
+ vec3 col=texture2D(tDiffuse,clamp(uv,vec2(0.001),vec2(0.999))).rgb;col=mix(col,col*vec3(1.0,0.48,0.22),clamp(redshift*0.24,0.0,0.28));col+=vec3(1.0,0.72,0.38)*ring*0.9;gl_FragColor=vec4(col,1.0);}`});
+ postScene.add(new T.Mesh(new T.PlaneGeometry(2,2),lensMaterial));
  scene.add(new T.AmbientLight(0x7187a8,.8));
  const key=new T.PointLight(0x9bcfff,2.4,90);key.position.set(-12,18,16);scene.add(key);
  const gold=new T.PointLight(0xffb875,1.1,65);gold.position.set(15,-4,-10);scene.add(gold);
@@ -1270,7 +1278,7 @@ try{
  addOrbitCloud(gA,64);
  // Dynamical stellar tracer population: leapfrog-integrated in the evolving
  // softened galaxy-centre potential with Barnes–Hut stellar self-gravity.
- const stellarCount=1800,stellarPos=new Float32Array(stellarCount*3),stellarVel=new Float32Array(stellarCount*3),stellarColor=new Float32Array(stellarCount*3),stellarAlive=new Uint8Array(stellarCount).fill(1),stellarHost=new Uint8Array(stellarCount);
+ const stellarCount=720,stellarPos=new Float32Array(stellarCount*3),stellarVel=new Float32Array(stellarCount*3),stellarColor=new Float32Array(stellarCount*3),stellarAlive=new Uint8Array(stellarCount).fill(1),stellarHost=new Uint8Array(stellarCount);
  const stellarPalette=[new T.Color(0x9acfff),new T.Color(0xffc28e),new T.Color(0xc2a5ff)];
  for(let i=0;i<stellarCount;i++){
   const bi=Math.floor(i/(stellarCount/3)),body=bodies[bi],r=1.5+Math.pow(rand(),.72)*(bi===2?5.4:7.1),a=rand()*Math.PI*2;
@@ -1338,7 +1346,7 @@ try{
  }
  function stellarStep(dt){
   if(!bodies.length)return;
-  const sub=Math.max(1,Math.min(10,Math.ceil(dt/.006))),h=dt/sub;
+  const sub=Math.max(1,Math.min(3,Math.ceil(dt/.02))),h=dt/sub;
   for(let step=0;step<sub;step++){
    let t0=performance.now(),tree=buildBarnesHut();treeLastBuildMs=performance.now()-t0;
    const ax=new Float32Array(stellarCount*3);
@@ -1405,8 +1413,9 @@ try{
  const target=new T.Vector3(-3,0,8);
  function updateCamera(){pitch=Math.max(.12,Math.min(1.48,pitch));camera.position.set(target.x+camRadius*Math.sin(pitch)*Math.sin(yaw),target.y+camRadius*Math.cos(pitch),target.z+camRadius*Math.sin(pitch)*Math.cos(yaw));camera.lookAt(target);}
  updateCamera();
- function resize(){const r=canvas.getBoundingClientRect(),w=Math.max(1,r.width),h=Math.max(1,r.height);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+ function resize(){const r=canvas.getBoundingClientRect(),w=Math.max(1,r.width),h=Math.max(1,r.height);renderer.setSize(w,h,false);lensTarget.setSize(Math.max(1,Math.floor(w*renderer.getPixelRatio())),Math.max(1,Math.floor(h*renderer.getPixelRatio())));camera.aspect=w/h;camera.updateProjectionMatrix();}
  const observer=new ResizeObserver(resize);observer.observe(canvas.parentElement);resize();
+ function updateLensing(){const aspect=canvas.clientWidth/Math.max(1,canvas.clientHeight);for(let i=0;i<3;i++){const p=bodies[i].bh.group.getWorldPosition(new T.Vector3()).project(camera);lensUniforms.uLens.value[i].set((p.x+1)*.5,(p.y+1)*.5,aspect);lensUniforms.uRadius.value[i]=(p.z>-1&&p.z<1)?Math.min(.075,Math.max(.009,(bodies[i].mass*.00085)/Math.max(8,camRadius))):0;}}
  canvas.addEventListener('pointerdown',e=>{dragging=true;moved=false;downX=lastX=e.clientX;downY=lastY=e.clientY;canvas.setPointerCapture(e.pointerId);});
  canvas.addEventListener('pointermove',e=>{if(!dragging)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;if(Math.abs(e.clientX-downX)+Math.abs(e.clientY-downY)>4)moved=true;yaw-=dx*.006;pitch=Math.max(.12,Math.min(1.48,pitch+dy*.005));updateCamera();});
  const endDrag=()=>{dragging=false;};canvas.addEventListener('pointerup',endDrag);canvas.addEventListener('pointercancel',endDrag);canvas.addEventListener('lostpointercapture',endDrag);
@@ -1512,7 +1521,7 @@ try{
  $('uCyclePeriod').addEventListener('input',()=>{cyclePeriod=Number($('uCyclePeriod').value);labels();});
  labels();updateSonic();updateBridge();updateDeep(0);updateStats();load.style.display='none';txt('universeStatus','LIVE · WEBGL 3D READY');
  txt('universeInfo','Three interacting galaxy systems · Barnes–Hut stellar self-gravity');
- let frameHandle=0,frameRunning=false;
+ let frameHandle=0,frameRunning=false,stellarAccumulator=0,statsCounter=0,fieldCounter=0;
  function startFrame(){if(frameRunning)return;frameRunning=true;lastFrame=performance.now();frameHandle=requestAnimationFrame(frame);}
  function stopFrame(){if(!frameRunning)return;frameRunning=false;cancelAnimationFrame(frameHandle);frameHandle=0;}
  function frame(now){
@@ -1520,12 +1529,12 @@ try{
   if(document.getElementById('tab-sandbox')?.hidden){stopFrame();return;}
   frameHandle=requestAnimationFrame(frame);
   const delta=Math.min(.05,(now-lastFrame)/1000||0);lastFrame=now;elapsed+=delta;
-  if(playing){const dt=delta*Number($('universeSpeed').value)*.2;simTime+=dt;cosmicTime+=dt*.32;gravity(dt);stellarStep(dt);orbitStep(dt);bodies.forEach(b=>b.group.rotation.y+=dt*b.spin);updateTransfer(dt);}
+  if(playing){const dt=delta*Number($('universeSpeed').value)*.2;simTime+=dt;cosmicTime+=dt*.32;gravity(dt);stellarAccumulator+=dt;if(stellarAccumulator>=.033){stellarStep(Math.min(stellarAccumulator,.05));stellarAccumulator=0;}orbitStep(dt);bodies.forEach(b=>b.group.rotation.y+=dt*b.spin);updateTransfer(dt);}
   else if(transferActive)updateTransfer(delta*.1);
   if(auto&&!dragging){yaw+=delta*.08;updateCamera();}
-  updateField(elapsed);quantumStep(delta);updateDeep(cosmicTime);gA.bh.disk.rotation.z+=delta*.18;gB.bh.disk.rotation.z-=delta*.14;gC.bh.disk.rotation.z+=delta*.2;
+  if(++fieldCounter%3===0)updateField(elapsed);quantumStep(delta);updateDeep(cosmicTime);gA.bh.disk.rotation.z+=delta*.18;gB.bh.disk.rotation.z-=delta*.14;gC.bh.disk.rotation.z+=delta*.2;
   portalRing.rotation.z+=delta*.15;portalRing2.rotation.y+=delta*.22;portal.children[0].scale.setScalar(1+.05*Math.sin(elapsed*1.8));micro.rotation.y+=delta*.24;
-  updateStats();renderer.render(scene,camera);
+  if(++statsCounter%6===0)updateStats();updateLensing();renderer.setRenderTarget(lensTarget);renderer.render(scene,camera);renderer.setRenderTarget(null);renderer.render(postScene,postCamera);
  }
  window.addEventListener('cosmic-lung:tab-change',e=>{if(e.detail==='sandbox')startFrame();else stopFrame();});
  if(!document.getElementById('tab-sandbox')?.hidden)startFrame();
