@@ -1115,7 +1115,7 @@ try{
  const rand=(()=>{let seed=928374;return()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};})();
  const gaussian=()=>Math.sqrt(-2*Math.log(Math.max(1e-8,rand())))*Math.cos(2*Math.PI*rand());
  function label(text,color,size){
-  const c=document.createElement('canvas');c.width=512;c.height=100;const x=c.getContext('2d);
+  const c=document.createElement('canvas');c.width=512;c.height=100;const x=c.getContext('2d');
   x.font='800 30px system-ui';x.textAlign='center';x.textBaseline='middle';x.shadowColor=color;x.shadowBlur=14;x.fillStyle=color;x.fillText(text,256,50);
   const texture=new T.CanvasTexture(c);texture.colorSpace=T.SRGBColorSpace;
   const s=new T.Sprite(new T.SpriteMaterial({map:texture,transparent:true,depthWrite:false}));s.scale.set(size,size*.195,1);return s;
