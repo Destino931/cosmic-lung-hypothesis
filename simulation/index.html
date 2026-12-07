@@ -252,8 +252,8 @@ select{width:100%;background:#0a1726;border:1px solid var(--line);border-radius:
       </div>
     </div>
     <div class="evolution-bar" aria-label="Live gravitational evolution diagnostics">
-      <div class="evolution-stat"><span>LIVE STAR TRACERS</span><strong id="evoStarCount">1,800</strong><small>Leapfrog-integrated test particles</small></div>
-      <div class="evolution-stat"><span>GRAVITY SOLVER</span><strong id="evoSolver">3 galaxy cores + stellar tracers</strong><small>Softened Newtonian potential · adaptive substeps</small></div>
+      <div class="evolution-stat"><span>LIVE STAR TRACERS</span><strong id="evoStarCount">1,800</strong><small>Leapfrog-integrated gravitating tracers</small></div>
+      <div class="evolution-stat"><span>GRAVITY SOLVER</span><strong id="evoSolver">3 galaxy cores + stellar tracers</strong><small>Barnes–Hut stellar self-gravity · softened galaxy potentials · adaptive substeps</small></div>
       <div class="evolution-stat"><span>GALAXY ENCOUNTERS</span><strong id="evoEncounter">No close encounter</strong><small id="evoEncounterNote">Tidal interaction evolves continuously</small></div>
       <div class="evolution-stat"><span>INTEGRATION TIME</span><strong id="evoTime">0.00 model units</strong><small id="evoStepNote">Velocity-Verlet / leapfrog integration</small></div>
     </div>
@@ -263,7 +263,7 @@ select{width:100%;background:#0a1726;border:1px solid var(--line);border-radius:
         <canvas id="universeCanvas" aria-label="Interactive three-dimensional model of galaxies, stars and black holes"></canvas>
         <div class="universe-overlay universe-overlay-top">
           <span class="universe-chip" id="universeStatus"><i></i> INITIALISING 3D ENGINE</span>
-          <span class="universe-chip">GRAVITY · NEWTONIAN TOY MODEL</span>
+          <span class="universe-chip">GRAVITY · NEWTONIAN + PSEUDO-RELATIVISTIC TOY MODEL</span>
         </div>
         <div class="universe-overlay universe-overlay-bottom">
           <div><strong id="universeSelected">MILKY WAY ANALOGUE</strong><span id="universeInfo">Central galaxy · select a black hole or galaxy to inspect</span></div>
@@ -1269,7 +1269,7 @@ try{
  }
  addOrbitCloud(gA,64);
  // Dynamical stellar tracer population: leapfrog-integrated in the evolving
- // softened Newtonian potential of all galaxy centres (no star-star gravity).
+ // softened galaxy-centre potential with Barnes–Hut stellar self-gravity.
  const stellarCount=1800,stellarPos=new Float32Array(stellarCount*3),stellarVel=new Float32Array(stellarCount*3),stellarColor=new Float32Array(stellarCount*3),stellarAlive=new Uint8Array(stellarCount).fill(1),stellarHost=new Uint8Array(stellarCount);
  const stellarPalette=[new T.Color(0x9acfff),new T.Color(0xffc28e),new T.Color(0xc2a5ff)];
  for(let i=0;i<stellarCount;i++){
@@ -1511,7 +1511,7 @@ try{
  $('uCosmology').addEventListener('change',()=>{cosmology=$('uCosmology').value;});
  $('uCyclePeriod').addEventListener('input',()=>{cyclePeriod=Number($('uCyclePeriod').value);labels();});
  labels();updateSonic();updateBridge();updateDeep(0);updateStats();load.style.display='none';txt('universeStatus','LIVE · WEBGL 3D READY');
- txt('universeInfo','Three interacting galaxy systems · softened Newtonian gravity');
+ txt('universeInfo','Three interacting galaxy systems · Barnes–Hut stellar self-gravity');
  let frameHandle=0,frameRunning=false;
  function startFrame(){if(frameRunning)return;frameRunning=true;lastFrame=performance.now();frameHandle=requestAnimationFrame(frame);}
  function stopFrame(){if(!frameRunning)return;frameRunning=false;cancelAnimationFrame(frameHandle);frameHandle=0;}
