@@ -12,7 +12,7 @@ The live project page is available at:
 
 `https://destino931.github.io/cosmic-lung-hypothesis/`
 
-The repository name used in the URL is `cosmic-lung-hypothesis`. The GitHub Pages URL for this repository is `https://destino931.github.io/cosmic-lung-hypothesis/`.
+The repository name used in the URL is `cosmic-lung-hypothesis`. The GitHub Pages URL for this repository is `https://destino931.github.io/cosmic-lung-hypothesis/`. Only the current v2.3 manuscript is published; superseded drafts are not included in the live project.
 
 ## Publish on GitHub Pages
 
