@@ -222,7 +222,7 @@ select{width:100%;background:#0a1726;border:1px solid var(--line);border-radius:
       <div class="evolution-stat"><span>GALAXY ENCOUNTERS</span><strong id="evoEncounter">No close encounter</strong><small id="evoEncounterNote">Tidal interaction evolves continuously</small></div>
       <div class="evolution-stat"><span>INTEGRATION TIME</span><strong id="evoTime">0.00 model units</strong><small id="evoStepNote">Velocity-Verlet / leapfrog integration</small></div>
     </div>
-    <div class="evolution-note"><strong>PHYSICS SCOPE:</strong> Galaxy centres are integrated as a softened Newtonian N-body system. Stellar population tracers now interact through a Barnes–Hut tree; close stellar collisions are intentionally not treated as hard-sphere impacts because galactic stars are effectively collisionless. Central black holes use a Paczynski–Wiita pseudo-potential and an illustrative capture radius—not a full general-relativistic spacetime solver. Gas dynamics, stellar evolution, radiation transport and relativistic galaxy mergers remain excluded.</div>
+    <div class="evolution-note"><strong>PHYSICS SCOPE:</strong> Galaxy centres are integrated as a softened Newtonian N-body system. Stellar population tracers now interact through a Barnes–Hut tree; close stellar collisions are intentionally not treated as hard-sphere impacts because galactic stars are effectively collisionless. Central black holes use a Paczynski–Wiita pseudo-potential with normalized toy-unit parameters and an illustrative capture radius—not a full general-relativistic spacetime solver. Gas dynamics, stellar evolution, radiation transport and relativistic galaxy mergers remain excluded.</div>
     <div class="universe-layout">
       <div class="universe-viewport" id="universeViewport">
         <canvas id="universeCanvas" aria-label="Interactive three-dimensional model of galaxies, stars and black holes"></canvas>
@@ -1227,7 +1227,7 @@ try{
    const soft=1.55,inv=GRAVITY*b.mass/Math.pow(r2+soft*soft,1.5);out[0]+=dx*inv;out[1]+=dy*inv;out[2]+=dz*inv;
    // Paczynski-Wiita pseudo-Newtonian potential around each central BH.
    // It reproduces a Schwarzschild-like innermost stable-orbit scale, not full GR.
-   const mbh=b.mass*.035,rs=2*GRAVITY*mbh/(2.8*2.8),r=Math.sqrt(r2);
+   const mbh=b.mass*.002,rs=2*GRAVITY*mbh/(2.8*2.8),r=Math.sqrt(r2);
    if(r>1.55*rs){const rp=Math.max(r-rs,rs*.55),fac=GRAVITY*mbh/(r*rp*rp);out[0]+=dx*fac;out[1]+=dy*fac;out[2]+=dz*fac;}
   }
   treeAcceleration(tree,index,x,y,z,out);return out;
