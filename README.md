@@ -10,9 +10,9 @@
 
 This repository is prepared for GitHub Pages. After the first successful deployment, the project page will normally be available at:
 
-`https://<YOUR-GITHUB-USERNAME>.github.io/cosmic-lung-hypothesis/`
+`https://destino931.github.io/cosmic-lung-hypothesis/`
 
-The repository name used in the URL is `cosmic-lung-hypothesis`. Replace the username placeholder with the actual GitHub account name.
+The repository name used in the URL is `cosmic-lung-hypothesis`. The GitHub Pages URL for this repository is `https://destino931.github.io/cosmic-lung-hypothesis/`.
 
 ## Publish on GitHub Pages
 
