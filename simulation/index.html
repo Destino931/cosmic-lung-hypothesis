@@ -403,7 +403,7 @@ select{width:100%;background:#0a1726;border:1px solid var(--line);border-radius:
         </div>
         <div class="chart-grid compare-charts">
           <div class="chart-card"><div class="chart-title"><h4>Expansion · ln(a/a₀)</h4><span>Δt (Gyr) · same initial-H₀ normalization</span></div><canvas id="chartCompareA"></canvas><div class="chart-legend"><span><i class="legend-dot" style="background:#6be0e6"></i>Cosmic Lung</span><span><i class="legend-dot" style="background:#f6bd65"></i>ΛCDM</span></div></div>
-          <div class="chart-card"><div class="chart-title"><h4>Hubble evolution · H / |H₀|</h4><span>Δt (Gyr) · dimensionless normiert</span></div><canvas id="chartCompareH"></canvas><div class="chart-legend"><span><i class="legend-dot" style="background:#6be0e6"></i>Cosmic Lung</span><span><i class="legend-dot" style="background:#f6bd65"></i>ΛCDM</span></div></div>
+          <div class="chart-card"><div class="chart-title"><h4>Hubble evolution · H / |H₀|</h4><span>Δt (Gyr) · dimensionlessly normalized</span></div><canvas id="chartCompareH"></canvas><div class="chart-legend"><span><i class="legend-dot" style="background:#6be0e6"></i>Cosmic Lung</span><span><i class="legend-dot" style="background:#f6bd65"></i>ΛCDM</span></div></div>
         </div>
         <div class="compare-legend"><span><i class="legend-line" style="background:#6be0e6"></i>Cosmic Lung toy model</span><span><i class="legend-line" style="background:#f6bd65"></i>Flat ΛCDM, Planck 2018</span><span id="cmpTimeNote">The time axis is calibrated from the initial |H|.</span></div>
         <div class="compare-note"><strong>Scientific context:</strong> Reference values: H₀ = 67.4 km s⁻¹ Mpc⁻¹ and Ωₘ = 0.315, implying ΩΛ = 0.685 for a flat model. The reference curve describes late-time expansion with matter and a cosmological constant; radiation is neglected for this late-time illustration. The normalization matches only the initial magnitude of H: it is <strong>not a data fit</strong> and does not show that the Cosmic Lung model replaces ΛCDM. Source: <a href="https://doi.org/10.1051/0004-6361/201833910" target="_blank" rel="noopener" style="color:#f6bd65">Planck Collaboration (2020), A&A 641, A6</a>.</div>
@@ -468,7 +468,7 @@ select{width:100%;background:#0a1726;border:1px solid var(--line);border-radius:
       <h3>Optional black-hole Gauss–Bonnet diagnostic</h3>
       <p>This independent diagnostic evaluates a local Gauss–Bonnet scalarization condition on a Schwarzschild background. It is not coupled to the cosmological time integration.</p>
       <div class="bh-controls">
-        <div class="control"><div class="control-top"><label for="bhMass">Schwarzschild mass M</label><output class="value" id="bhMassVal">1.00</output></div><input id="bhMass" type="range" min="0.5" max="5" step="0.05" value="1"></div>
+        <div class="control"><div class="control-top"><label for="bhMass">Black-hole mass M</label><output class="value" id="bhMassVal">1.00</output></div><input id="bhMass" type="range" min="0.5" max="5" step="0.05" value="1"></div>
         <div class="control"><div class="control-top"><label for="gbCoupling">Coupling ζ = α/M²</label><output class="value" id="gbCouplingVal">2.00</output></div><input id="gbCoupling" type="range" min="0" max="8" step="0.05" value="2"></div>
       </div>
       <canvas id="bhChart"></canvas>
