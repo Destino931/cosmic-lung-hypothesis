@@ -213,7 +213,7 @@ select{width:100%;background:#0a1726;border:1px solid var(--line);border-radius:
 <div class="app">
   <header class="topbar">
     <div class="brand"><div class="logo">◉</div><div><h1>COSMIC LUNG <span>LAB</span></h1><p>INTERACTIVE COSMOLOGY SANDBOX · MODEL v2.3 · UI v2.0</p></div></div>
-    <div class="top-actions"><span class="pill"><i class="dot"></i> WebGL 3D · Three.js engine</span><button class="btn subtle" id="exportCsv">⇩ Export CSV</button><button class="btn subtle" id="exportConfig">⚙ Export parameters</button></div>
+    <div class="top-actions"><span class="pill"><i class="dot"></i> WebGL 3D · on-demand Three.js engine</span><button class="btn subtle" id="exportCsv">⇩ Export CSV</button><button class="btn subtle" id="exportConfig">⚙ Export parameters</button></div>
   </header>
 
   <section class="intro">
@@ -397,7 +397,7 @@ select{width:100%;background:#0a1726;border:1px solid var(--line);border-radius:
         </div>
         <div class="compare-metrics">
           <div class="compare-metric"><div class="label">ΛCDM ΩΛ</div><div class="num amber" id="cmpOl">0.685</div><div class="note">flach: ΩΛ = 1 − Ωₘ</div></div>
-          <div class="compare-metric"><div class="label">Referencealter heute</div><div class="num" id="cmpAge">13.8 Gyr</div><div class="note">analytisch aus Matter + Λ</div></div>
+          <div class="compare-metric"><div class="label">Reference age today</div><div class="num" id="cmpAge">13.8 Gyr</div><div class="note">analytic matter + Λ estimate</div></div>
           <div class="compare-metric"><div class="label">Δt simuliert</div><div class="num cyan" id="cmpElapsed">0.0 Gyr</div><div class="note">H₀-normalisierte Zeitachse</div></div>
           <div class="compare-metric"><div class="label">Δ ln(a) · Modell − ΛCDM</div><div class="num" id="cmpDelta">0.000</div><div class="note">Expansion-shape deviation</div></div>
         </div>
@@ -413,7 +413,7 @@ select{width:100%;background:#0a1726;border:1px solid var(--line);border-radius:
         <div class="panel-head"><h3 id="spaceHeading">3D spacetime expansion</h3><span class="sub">Interactive coordinate grid</span></div>
         <div class="space-tools"><button class="btn small" id="spaceSpin">⟳ Auto-rotate: Off</button><button class="btn small subtle" id="spaceReset">Reset view</button><span class="hint">Drag with mouse or touch · page scrolling remains enabled</span></div>
         <canvas id="space3dCanvas" aria-label="Interactive 3D view of two expanding spatial grids"></canvas>
-        <div class="space-caption"><span><strong style="color:#6be0e6">Left · Cosmic Lung</strong> — Grid size follows a(t)/a₀</span><span><strong style="color:#f6bd65">Right · ΛCDM</strong> — Planck reference zum selben normierten Zeitpunkt</span><span>Grid scale is logarithmically compressed</span></div>
+        <div class="space-caption"><span><strong style="color:#6be0e6">Left · Cosmic Lung</strong> — Grid size follows a(t)/a₀</span><span><strong style="color:#f6bd65">Right · ΛCDM</strong> — Planck reference at the same normalized epoch</span><span>Grid scale is logarithmically compressed</span></div>
       </section>
 
       <section class="panel scrubber"><label for="scrub">TIMELINE</label><input id="scrub" type="range" min="0" max="1" step="1" value="0"><span class="time-display" id="timeDisplay">t = 0.00</span><button class="btn small" id="endBtn">Go to end ↦</button></section>
@@ -727,7 +727,7 @@ function renderReadouts(){
  const d=cur();if(!d)return;
  setMetric('metricA',fmt(d.a,3));setMetric('metricH',(d.H>=0?'+':'')+fmt(d.H,4));setMetric('metricRho',fmt(d.rho,4));setMetric('metricCs',fmt(d.cs2,4));
  const drift=Math.max(...data.map(x=>Math.abs(x.invRatio-1)));setMetric('metricDrift',sci(drift));
- $('hubbleState').textContent=d.H>1e-5?'Expansion':d.H< -1e-5?'Kontraktion':'H ≈ 0';
+ $('hubbleState').textContent=d.H>1e-5?'Expansion':d.H< -1e-5?'Contraction':'H ≈ 0';
  $('rhoFoot').textContent=mode==='lqc'?`ρ / ρc = ${fmt(d.rho/paramsCache.rhoC,3)}`:'Planck-normalized units';
  $('readA').textContent=fmt(d.qA,6);$('readB').textContent=fmt(d.qB,6);
  $('timeDisplay').textContent='t = '+fmt(d.t,2);$('timeIndex').textContent='t = '+fmt(d.t,2);
