@@ -172,6 +172,41 @@ select{width:100%;background:#0a1726;border:1px solid var(--line);border-radius:
 @media(max-width:1250px){.layout{grid-template-columns:250px minmax(0,1fr)}.right-col{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr}.metrics{grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media(max-width:850px){.intro{align-items:flex-start;flex-direction:column}.layout{grid-template-columns:1fr}.controls{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}.control-actions{align-self:end}.right-col{grid-template-columns:1fr 1fr}.metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:560px){.app{padding:14px 11px 30px}.topbar{align-items:flex-start;flex-direction:column}.top-actions{justify-content:flex-start}.brand p{font-size:10px}.intro{padding:16px}.mode-switch{width:100%}.mode-switch button{flex:1;padding:9px 6px;font-size:10px}.controls{display:block}.right-col{display:flex}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.chart-grid,.bottom-grid{grid-template-columns:1fr}.chart-card canvas{height:170px}.stage{min-height:260px}#lungCanvas{height:260px}.stage-bottom{font-size:9px}.scrubber{gap:7px}.scrubber label{display:none}.scrubber input{min-width:0}.time-display{min-width:74px}}
+
+/* Top-level navigation and compact, on-demand workspaces */
+.tab-nav{position:sticky;top:0;z-index:30;display:flex;gap:7px;padding:10px;margin:0 0 17px;border:1px solid rgba(65,99,128,.5);border-radius:15px;background:rgba(7,17,30,.94);backdrop-filter:blur(16px);box-shadow:0 12px 30px rgba(0,0,0,.24)}
+.tab-nav button{flex:1;min-width:0;padding:12px 14px;border:1px solid transparent;border-radius:10px;background:transparent;color:#91a5bc;font-size:11px;font-weight:800;letter-spacing:.035em;text-align:center;transition:.18s}
+.tab-nav button:hover{background:rgba(28,53,77,.55);color:#dcebf7}
+.tab-nav button[aria-selected="true"]{border-color:rgba(107,224,230,.32);background:linear-gradient(120deg,rgba(29,120,132,.25),rgba(40,95,142,.25));color:#8ce8eb;box-shadow:inset 0 0 0 1px rgba(107,224,230,.08)}
+.tab-panel[hidden]{display:none!important}.tab-panel{min-width:0;animation:tabReveal .22s ease}
+@keyframes tabReveal{from{opacity:.55;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.accordion-card{display:block;overflow:hidden;padding:0}
+.accordion-card>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px 16px;cursor:pointer;user-select:none}
+.accordion-card>summary::-webkit-details-marker{display:none}
+.accordion-card>summary:after{content:"＋  Click to expand";flex:none;color:#83dfe3;font-size:9px;font-weight:800;letter-spacing:.045em}
+.accordion-card[open]>summary:after{content:"－  Collapse"}
+.accordion-card>summary:hover{background:rgba(36,69,96,.2)}
+.accordion-card>summary h3{margin:0;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.accordion-content{padding:0 16px 16px;border-top:1px solid rgba(32,51,74,.65)}
+.accordion-content>.module-body{padding:14px 0 0}
+.hypothesis-module.accordion-card{border-radius:var(--radius)}
+.hypothesis-module.accordion-card>summary{padding:14px 16px}
+.hypothesis-module.accordion-card>summary .panel-head-title{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.hypothesis-module.accordion-card>summary .panel-head-sub{color:var(--muted);font-size:10px}
+.hypothesis-module.accordion-card .accordion-content{padding:0 16px 15px}
+.tab-section-intro{margin:0 0 14px;color:#91a8bd;font-size:11px;line-height:1.6}
+#tabCore .intro{margin-top:0}
+#tabCore .bottom-grid{margin-top:14px}
+#tabHypotheses .hypothesis-lab{max-width:none;margin:0;padding:0}
+#tabHypotheses .open-hypotheses{margin:0 0 15px}
+#tabHypotheses .hypothesis-module-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#tabHypotheses .hypothesis-module-wide{grid-column:1/-1}
+#tabSandbox .universe-sandbox{margin:0}
+#tabSandbox .universe-load-message{display:flex;align-items:center;justify-content:center;gap:10px}
+#tabSandbox .universe-load-message .btn{margin-left:8px}
+@media(max-width:760px){.tab-nav{top:0;gap:4px;padding:6px}.tab-nav button{padding:10px 6px;font-size:9px;line-height:1.35}.tab-nav button span{display:block}.tab-nav button strong{display:block}.#tabHypotheses .hypothesis-module-grid{grid-template-columns:1fr}}
+@media(max-width:560px){.tab-nav{margin-left:-2px;margin-right:-2px}.accordion-card>summary{padding:13px 12px}.accordion-content{padding:0 12px 13px}}
+
 </style>
 </head>
 <body>
@@ -1095,12 +1130,68 @@ function initHypothesisModules(){
 }
 
 window.addEventListener('resize',()=>{clearTimeout(resize.timer);resize.timer=setTimeout(resize,100);});
-syncLabels();setMode('gr');blackHoleDiagnostic();initHypothesisModules();
+
+function buildTabbedInterface(){
+ const app=document.querySelector('.app'),header=app.querySelector('.topbar');
+ const intro=app.querySelector('.intro'),sandbox=app.querySelector('#universeSandbox'),openQuestions=app.querySelector('.open-hypotheses'),layout=app.querySelector('.layout'),bottom=Array.from(app.querySelectorAll(':scope > .bottom-grid')),hypotheses=app.querySelector('#hypothesisLab');
+ const nav=document.createElement('nav');nav.className='tab-nav';nav.setAttribute('aria-label','Simulation workspaces');
+ const panels=document.createElement('div');panels.className='tab-panels';
+ const definitions=[['core','01 · Core Model','(v2.3 ODE)'],['sandbox','02 · 3D Universe','Sandbox'],['hypotheses','03 · Hypothesis','Workbench']];
+ const sections={};
+ definitions.forEach(([id,label,sub],i)=>{
+  const button=document.createElement('button');button.type='button';button.id='tabButton-'+id;button.setAttribute('role','tab');button.setAttribute('aria-controls','tab-'+id);button.setAttribute('aria-selected',i===0?'true':'false');button.innerHTML='<strong>'+label+'</strong> <span>'+sub+'</span>';
+  nav.appendChild(button);
+  const panel=document.createElement('section');panel.className='tab-panel';panel.id='tab-'+id;panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby',button.id);panel.hidden=i!==0;panels.appendChild(panel);sections[id]=panel;
+  button.addEventListener('click',()=>activateTab(id));
+ });
+ app.insertBefore(nav,header.nextSibling);app.insertBefore(panels,nav.nextSibling);
+ sections.core.append(intro,layout,...bottom);
+ sections.sandbox.append(sandbox);
+ sections.hypotheses.append(openQuestions,hypotheses);
+ function activateTab(id){
+  definitions.forEach(([key])=>{const active=key===id;sections[key].hidden=!active;const b=document.getElementById('tabButton-'+key);b.setAttribute('aria-selected',String(active));});
+  if(id==='sandbox')window.dispatchEvent(new CustomEvent('cosmic-lung:launch-universe'));
+  window.dispatchEvent(new CustomEvent('cosmic-lung:tab-change',{detail:id}));
+  if(id==='core'){requestAnimationFrame(()=>{renderAll();drawSpace3D();blackHoleDiagnostic();});}
+  if(id==='hypotheses'){requestAnimationFrame(()=>drawHypothesisModules());}
+  if(id==='sandbox')requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')));
+ }
+ window.activateCosmicTab=activateTab;
+ function accordion(article,kind){
+  const title=article.querySelector('h3');
+  if(!title)return;
+  const details=document.createElement('details');details.className=article.className+' accordion-card';details.classList.remove('info-card','hypothesis-module');
+  if(article.classList.contains('info-card'))details.classList.add('info-card');
+  if(article.classList.contains('hypothesis-module'))details.classList.add('hypothesis-module');
+  const summary=document.createElement('summary');
+  if(kind==='hypothesis'){
+   const head=article.querySelector('.panel-head'),h=head.querySelector('h3'),sub=head.querySelector('.sub');
+   const titleWrap=document.createElement('div');titleWrap.className='panel-head-title';titleWrap.textContent=h.textContent;summary.append(titleWrap);
+   if(sub){const subWrap=document.createElement('span');subWrap.className='panel-head-sub';subWrap.textContent=sub.textContent;summary.append(subWrap);}
+   const body=article.querySelector('.module-body');const content=document.createElement('div');content.className='accordion-content';content.append(body);details.append(summary,content);
+   details.addEventListener('toggle',()=>{if(details.open){requestAnimationFrame(()=>{const id=body.querySelector('canvas')?.id;if(id==='gpeCanvas')drawGpe();else if(id==='sonicCanvas')drawSonic();else if(id==='planckCanvas')drawPlanck();else if(id==='whiteCanvas')drawWhite();else if(id==='cycleCanvas')drawCycle();});}});
+  }else{
+   summary.textContent=title.textContent;const content=document.createElement('div');content.className='accordion-content';
+   Array.from(article.childNodes).forEach(n=>{if(n!==title)content.append(n);});
+   details.append(summary,content);
+   details.addEventListener('toggle',()=>{if(details.open&&article.querySelector('#bhChart'))requestAnimationFrame(blackHoleDiagnostic);});
+  }
+  article.replaceWith(details);
+ }
+ sections.core.querySelectorAll('.info-card').forEach(el=>accordion(el,'info'));
+ sections.hypotheses.querySelectorAll('.hypothesis-module').forEach(el=>accordion(el,'hypothesis'));
+ const launch=document.createElement('button');launch.className='btn primary small';launch.id='launchUniverseEngine';launch.type='button';launch.textContent='▶ Launch 3D Engine';
+ launch.addEventListener('click',()=>activateTab('sandbox'));
+ const load=document.getElementById('universeLoadMessage');if(load)load.append(launch);
+}
+buildTabbedInterface();
+
+syncLabels();setMode('gr');document.addEventListener('DOMContentLoaded',()=>blackHoleDiagnostic(),{once:true});if(document.readyState!=='loading')blackHoleDiagnostic();initHypothesisModules();
 })();
 </script>
 
 <script type="module">
-(async function(){
+async function launchUniverseEngine(){
 'use strict';
 const $=id=>document.getElementById(id),canvas=$('universeCanvas');
 if(!canvas)return;
@@ -1420,14 +1511,14 @@ try{
   portalRing.rotation.z+=delta*.15;portalRing2.rotation.y+=delta*.22;portal.children[0].scale.setScalar(1+.05*Math.sin(elapsed*1.8));micro.rotation.y+=delta*.24;
   updateStats();renderer.render(scene,camera);
  }
- requestAnimationFrame(frame);window.addEventListener('resize',resize);
+ let frameHandle=0,frameRunning=false;\n function startFrame(){if(frameRunning)return;frameRunning=true;lastFrame=performance.now();frameHandle=requestAnimationFrame(frame);}\n function stopFrame(){if(!frameRunning)return;frameRunning=false;cancelAnimationFrame(frameHandle);frameHandle=0;}\n function frame(now){if(!frameRunning)return;frameHandle=requestAnimationFrame(frame);if(document.getElementById('tab-sandbox')?.hidden){stopFrame();return;}const delta=Math.min(.05,(now-lastFrame)/1000||0);lastFrame=now;elapsed+=delta;\n  if(playing){const dt=delta*Number($('universeSpeed').value)*.2;simTime+=dt;cosmicTime+=dt*.32;gravity(dt);stellarStep(dt);orbitStep(dt);bodies.forEach(b=>b.group.rotation.y+=dt*b.spin);updateTransfer(dt);}\n  else if(transferActive)updateTransfer(delta*.1);\n  if(auto&&!dragging){yaw+=delta*.08;updateCamera();}\n  updateField(elapsed);quantumStep(delta);updateDeep(cosmicTime);gA.bh.disk.rotation.z+=delta*.18;gB.bh.disk.rotation.z-=delta*.14;gC.bh.disk.rotation.z+=delta*.2;\n  portalRing.rotation.z+=delta*.15;portalRing2.rotation.y+=delta*.22;portal.children[0].scale.setScalar(1+.05*Math.sin(elapsed*1.8));micro.rotation.y+=delta*.24;\n  updateStats();renderer.render(scene,camera);\n }\n window.addEventListener('cosmic-lung:tab-change',e=>{if(e.detail==='sandbox')startFrame();else stopFrame();});\n if(!document.getElementById('tab-sandbox')?.hidden)startFrame();\n window.addEventListener('resize',resize);
 }catch(err){
  console.error('Universe Sandbox initialisation failed:',err);
  load.textContent='The 3D engine could not be loaded. Check your internet connection and reload. '+(err&&err.message?err.message:'WebGL unavailable');
  txt('universeStatus','3D ENGINE UNAVAILABLE');
 }
-})();
-</script>
+}
+window.addEventListener("cosmic-lung:launch-universe",launchUniverseEngine,{once:true});</script>
 
 </body>
 </html>
