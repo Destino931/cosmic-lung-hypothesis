@@ -336,7 +336,7 @@ select{width:100%;background:#0a1726;border:1px solid var(--line);border-radius:
 
   <div class="layout">
     <aside class="panel">
-      <div class="panel-head"><h3>Modellparameter</h3><span class="sub">dimensionslos</span></div>
+      <div class="panel-head"><h3>Model parameters</h3><span class="sub">dimensionless</span></div>
       <div class="controls">
         <section class="control-section">
           <div class="section-title">Scalar field <span>action P(X, χ)</span></div>
@@ -353,7 +353,7 @@ select{width:100%;background:#0a1726;border:1px solid var(--line);border-radius:
           <div class="control"><div class="control-top"><label for="rhoA">Initial matter density ρA₀</label><output class="value" id="rhoAVal">0.020</output></div><input id="rhoA" type="range" min="0.002" max="0.08" step="0.001" value="0.02"><div class="range-limits"><span>0.002</span><span>0.08</span></div></div>
           <div class="control"><div class="control-top"><label for="rhoB">Initial matter density ρB₀</label><output class="value" id="rhoBVal">0.015</output></div><input id="rhoB" type="range" min="0.002" max="0.08" step="0.001" value="0.015"><div class="range-limits"><span>0.002</span><span>0.08</span></div></div>
           <div class="control"><div class="control-top"><label for="duration">Integration duration</label><output class="value" id="durationVal">100</output></div><input id="duration" type="range" min="20" max="120" step="5" value="100"><div class="range-limits"><span>20</span><span>120</span></div></div>
-          <div class="control"><div class="control-top"><label for="branch">Initial branch</label></div><select id="branch"><option value="1">Expansion (H₀ &gt; 0)</option><option value="-1">Kontraktion (H₀ &lt; 0)</option></select></div>
+          <div class="control"><div class="control-top"><label for="branch">Initial branch</label></div><select id="branch"><option value="1">Expansion (H₀ &gt; 0)</option><option value="-1">Contraction (H₀ &lt; 0)</option></select></div>
         </section>
         <section class="control-section" id="lqcControls" hidden>
           <div class="section-title">Effective LQC correction <span>separate module</span></div>
@@ -361,7 +361,7 @@ select{width:100%;background:#0a1726;border:1px solid var(--line);border-radius:
         </section>
         <section class="control-section">
           <div class="section-title">Initial presets</div>
-          <div class="preset-row"><button class="btn small" data-preset="reference">Reference</button><button class="btn small" data-preset="strong">Strong coupling</button><button class="btn small" data-preset="slow">Slow field</button><button class="btn small" data-preset="bounce">Bounce-Test</button></div>
+          <div class="preset-row"><button class="btn small" data-preset="reference">Reference</button><button class="btn small" data-preset="strong">Strong coupling</button><button class="btn small" data-preset="slow">Slow field</button><button class="btn small" data-preset="bounce">Bounce test</button></div>
         </section>
         <div class="control-actions"><button class="btn primary" id="calculate">↻ Recalculate</button><button class="btn" id="reset">Reset</button></div>
         <div class="control-actions"><button class="btn" id="play">▶ Play</button><button class="btn" id="step">Step →</button></div>
@@ -384,11 +384,11 @@ select{width:100%;background:#0a1726;border:1px solid var(--line);border-radius:
       <section class="chart-grid">
         <div class="chart-card"><div class="chart-title"><h4>Scalar field χ(t)</h4><span>Field and velocity</span></div><canvas id="chartField"></canvas><div class="chart-legend"><span><i class="legend-dot" style="background:#6be0e6"></i>χ</span><span><i class="legend-dot" style="background:#f6bd65"></i>χ̇</span></div></div>
         <div class="chart-card"><div class="chart-title"><h4>Comoving sectors</h4><span>normalized to initial value</span></div><canvas id="chartSectors"></canvas><div class="chart-legend"><span><i class="legend-dot" style="background:#79aaff"></i>ρA a³</span><span><i class="legend-dot" style="background:#f38bbd"></i>ρB a³</span></div></div>
-        <div class="chart-card"><div class="chart-title"><h4>Hubble-Parameter H(t)</h4><span id="hChartLabel">classical GR</span></div><canvas id="chartH"></canvas><div class="chart-legend"><span><i class="legend-dot" style="background:#77d6a5"></i>H</span><span><i class="legend-dot" style="background:#f6bd65"></i>H = 0</span></div></div>
-        <div class="chart-card"><div class="chart-title"><h4>Energy-density budget</h4><span>Komponenten relativ zu ρ₀</span></div><canvas id="chartEnergy"></canvas><div class="chart-legend"><span><i class="legend-dot" style="background:#79aaff"></i>ρA</span><span><i class="legend-dot" style="background:#f38bbd"></i>ρB</span><span><i class="legend-dot" style="background:#6be0e6"></i>ρχ</span></div></div>
+        <div class="chart-card"><div class="chart-title"><h4>Hubble parameter H(t)</h4><span id="hChartLabel">classical GR</span></div><canvas id="chartH"></canvas><div class="chart-legend"><span><i class="legend-dot" style="background:#77d6a5"></i>H</span><span><i class="legend-dot" style="background:#f6bd65"></i>H = 0</span></div></div>
+        <div class="chart-card"><div class="chart-title"><h4>Energy-density budget</h4><span>Components relative to ρ₀</span></div><canvas id="chartEnergy"></canvas><div class="chart-legend"><span><i class="legend-dot" style="background:#79aaff"></i>ρA</span><span><i class="legend-dot" style="background:#f38bbd"></i>ρB</span><span><i class="legend-dot" style="background:#6be0e6"></i>ρχ</span></div></div>
       </section>
       <section class="panel compare-panel" aria-labelledby="compareHeading">
-        <div class="panel-head"><h3 id="compareHeading">Cosmological benchmark · ΛCDM</h3><span class="sub">Planck-2018-Baseline</span></div>
+        <div class="panel-head"><h3 id="compareHeading">Cosmological benchmark · ΛCDM</h3><span class="sub">Planck 2018 baseline</span></div>
         <div class="compare-intro">The Cosmic Lung time series is normalized to the same initial Hubble magnitude as the reference model. This allows a comparison of the <em>evolutionary shapes</em>, even though the Cosmic Lung parameters are dimensionless and are not fitted to observations.</div>
         <div class="compare-controls">
           <div class="control"><div class="control-top"><label for="lcdmH0">ΛCDM H₀ (km/s/Mpc)</label><output class="value" id="lcdmH0Val">67.4</output></div><input id="lcdmH0" type="range" min="60" max="80" step="0.1" value="67.4"><div class="range-limits"><span>60</span><span>80</span></div></div>
@@ -403,7 +403,7 @@ select{width:100%;background:#0a1726;border:1px solid var(--line);border-radius:
         </div>
         <div class="chart-grid compare-charts">
           <div class="chart-card"><div class="chart-title"><h4>Expansion · ln(a/a₀)</h4><span>Δt (Gyr) · same initial-H₀ normalization</span></div><canvas id="chartCompareA"></canvas><div class="chart-legend"><span><i class="legend-dot" style="background:#6be0e6"></i>Cosmic Lung</span><span><i class="legend-dot" style="background:#f6bd65"></i>ΛCDM</span></div></div>
-          <div class="chart-card"><div class="chart-title"><h4>Hubble-Verlauf · H / |H₀|</h4><span>Δt (Gyr) · dimensionslos normiert</span></div><canvas id="chartCompareH"></canvas><div class="chart-legend"><span><i class="legend-dot" style="background:#6be0e6"></i>Cosmic Lung</span><span><i class="legend-dot" style="background:#f6bd65"></i>ΛCDM</span></div></div>
+          <div class="chart-card"><div class="chart-title"><h4>Hubble evolution · H / |H₀|</h4><span>Δt (Gyr) · dimensionless normiert</span></div><canvas id="chartCompareH"></canvas><div class="chart-legend"><span><i class="legend-dot" style="background:#6be0e6"></i>Cosmic Lung</span><span><i class="legend-dot" style="background:#f6bd65"></i>ΛCDM</span></div></div>
         </div>
         <div class="compare-legend"><span><i class="legend-line" style="background:#6be0e6"></i>Cosmic Lung toy model</span><span><i class="legend-line" style="background:#f6bd65"></i>Flat ΛCDM, Planck 2018</span><span id="cmpTimeNote">The time axis is calibrated from the initial |H|.</span></div>
         <div class="compare-note"><strong>Scientific context:</strong> Reference values: H₀ = 67.4 km s⁻¹ Mpc⁻¹ and Ωₘ = 0.315, implying ΩΛ = 0.685 for a flat model. The reference curve describes late-time expansion with matter and a cosmological constant; radiation is neglected for this late-time illustration. The normalization matches only the initial magnitude of H: it is <strong>not a data fit</strong> and does not show that the Cosmic Lung model replaces ΛCDM. Source: <a href="https://doi.org/10.1051/0004-6361/201833910" target="_blank" rel="noopener" style="color:#f6bd65">Planck Collaboration (2020), A&A 641, A6</a>.</div>
@@ -477,8 +477,8 @@ select{width:100%;background:#0a1726;border:1px solid var(--line);border-radius:
     </article>
     <article class="panel info-card">
       <h3>Model limitations</h3>
-      <p><strong>Klassische GR:</strong> In the baseline mode, a stable k-essence field does not produce a Big Bounce. A contracting solution can evolve into classical collapse.</p>
-      <p><strong>LQC-Test:</strong> The optional bounce mode adds the effective loop quantum cosmology equation H² = (ρ/3)(1 − ρ/ρc). This correction is not derived from the shared scalar-field action used here.</p>
+      <p><strong>Classical GR:</strong> In the baseline mode, a stable k-essence field does not produce a Big Bounce. A contracting solution can evolve into classical collapse.</p>
+      <p><strong>LQC test:</strong> The optional bounce mode adds the effective loop quantum cosmology equation H² = (ρ/3)(1 − ρ/ρc). This correction is not derived from the shared scalar-field action used here.</p>
       <p><strong>Not included:</strong> no direct A→B matter transfer, no second independent spacetime, no Hawking evaporation, no numerical black-to-white-hole transition, and no fit to observational data.</p>
       <p><strong>Interpretation:</strong> This is a reproducible simulation of the mathematical toy model in version 2.3, not evidence for the Cosmic Lung Hypothesis.</p>
     </article>
@@ -735,7 +735,7 @@ function renderReadouts(){
  const eps=1e-5;
  if(d.u>eps){$('directionTitle').textContent='χ increasing · positive A source';$('directionNote').textContent='qA increases and qB decreases (for β > 0). The field χ mediates the opposite source terms.';$('directionDot').className='status-dot';$('stagePhase').textContent='χ increasing · qA ↑ · qB ↓';}
  else if(d.u< -eps){$('directionTitle').textContent='χ decreasing · positive B source';$('directionNote').textContent='qA decreases and qB increases (for β > 0). The direction of field motion has reversed.';$('directionDot').className='status-dot warn';$('stagePhase').textContent='χ decreasing · qA ↓ · qB ↑';}
- else{$('directionTitle').textContent='Feld-Turning point';$('directionNote').textContent='When χ̇ ≈ 0, the instantaneous exchange sources are small; the direction can change near the turning point.';$('directionDot').className='status-dot warn';$('stagePhase').textContent='Field at turning point';}
+ else{$('directionTitle').textContent='Field turning point';$('directionNote').textContent='When χ̇ ≈ 0, the instantaneous exchange sources are small; the direction can change near the turning point.';$('directionDot').className='status-dot warn';$('stagePhase').textContent='Field at turning point';}
  const stable=d.PX>0&&d.D>0&&d.cs2>0&&d.cs2<=1.000001;
  $('stabilityDot').className='status-dot'+(stable?'':' bad');$('stabilityTitle').textContent=stable?'No ghost or gradient instability warning':'Stability condition violated';$('stabilityNote').textContent=`Pₓ = ${fmt(d.PX,4)} · D = ${fmt(d.D,4)} · cₛ² = ${fmt(d.cs2,4)}.`;
  $('bounceRead').textContent=mode==='lqc'?(bounceTime===null?'No bounce yet':`Bounce bei t ≈ ${fmt(bounceTime,3)}`):'Inactive';
@@ -867,7 +867,7 @@ function renderAll(){
  const rho0=data[0]?.rho||1;
  drawChart($('chartEnergy'),[{name:'ρA',color:'#79aaff',values:d=>d.rA/rho0},{name:'ρB',color:'#f38bbd',values:d=>d.rB/rho0},{name:'ρχ',color:'#6be0e6',values:d=>d.rhoChi/rho0}],{});
 }
-function setMode(m){mode=m;document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));$('lqcControls').hidden=m!=='lqc';$('stageMode').textContent=m==='lqc'?'LQC · EFFEKTIV':'GR · BASELINE';$('hChartLabel').textContent=m==='lqc'?'effective LQC equation':'classical GR';if(m==='lqc')$('branch').value='-1';else $('branch').value='1';runSimulation();}
+function setMode(m){mode=m;document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));$('lqcControls').hidden=m!=='lqc';$('stageMode').textContent=m==='lqc'?'LQC · EFFECTIVE':'GR · BASELINE';$('hChartLabel').textContent=m==='lqc'?'effective LQC equation':'classical GR';if(m==='lqc')$('branch').value='-1';else $('branch').value='1';runSimulation();}
 function preset(name){
  if(name==='reference'){Object.entries(defaults).forEach(([k,v])=>$(k).value=v);setMode('gr');$('branch').value='1';}
  if(name==='strong'){ $('beta').value=1.15;$('mass').value=1.45;$('lambda').value=.18;$('eta').value=.12;$('scaleM').value=2;$('chi0').value=.22;$('u0').value=0;$('rhoA').value=.025;$('rhoB').value=.02;$('duration').value=100;setMode('gr');}
