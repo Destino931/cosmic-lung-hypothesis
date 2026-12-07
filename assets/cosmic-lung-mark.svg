@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Cosmic Lung symbol">
+ <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#69dce2"/><stop offset=".55" stop-color="#9caeff"/><stop offset="1" stop-color="#efb96f"/></linearGradient></defs>
+ <rect x="2" y="2" width="60" height="60" rx="19" fill="#0c1c2a" stroke="#31516b"/>
+ <path d="M31.8 12v13c0 3-2.5 4-5.3 5.4C17 35 13 42 17.5 49c4.3 6.7 14.5 2.6 14.5-5V28m0-16v13c0 3 2.5 4 5.3 5.4C46 35 50 42 45.5 49 41.2 55.7 31 51.6 31 44V28" fill="none" stroke="url(#g)" stroke-width="3" stroke-linecap="round"/>
+ <circle cx="32" cy="27" r="3" fill="#e6f4ff"/>
+</svg>

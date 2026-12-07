@@ -1,0 +1,11 @@
+t_end: 100.0
+a_final: 10.313714888914186
+chi_final: 0.0016762571603168867
+H_final: 0.009545302695779672
+cs2_min: 0.999186764778188
+cs2_max: 1.0
+max_relative_invariant_error: 8.992806499463768e-15
+max_relative_total_continuity_residual: 1.3225939621841582e-15
+chi_zero_crossings: 64
+rho_A_final: 1.6926865338017198e-05
+rho_B_final: 1.4724955318097862e-05
