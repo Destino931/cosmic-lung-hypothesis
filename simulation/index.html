@@ -379,7 +379,7 @@ select{width:100%;background:#0a1726;border:1px solid var(--line);border-radius:
         <div class="metric"><div class="label">Hubble H</div><div class="number blue" id="metricH">+0.1635</div><div class="foot" id="hubbleState">Expansion</div></div>
         <div class="metric"><div class="label">Total density ρ</div><div class="number amber" id="metricRho">0.0802</div><div class="foot" id="rhoFoot">Planck-normalized units</div></div>
         <div class="metric"><div class="label">Sound speed²</div><div class="number green" id="metricCs">1.0000</div><div class="foot">cₛ² = Pₓ / D</div></div>
-        <div class="metric"><div class="label">Erhaltungsdrift</div><div class="number pink" id="metricDrift">0.0e+0</div><div class="foot">ρA ρB a⁶ / konstant</div></div>
+        <div class="metric"><div class="label">Conservation drift</div><div class="number pink" id="metricDrift">0.0e+0</div><div class="foot">ρA ρB a⁶ / constant</div></div>
       </section>
       <section class="chart-grid">
         <div class="chart-card"><div class="chart-title"><h4>Scalar field χ(t)</h4><span>Field and velocity</span></div><canvas id="chartField"></canvas><div class="chart-legend"><span><i class="legend-dot" style="background:#6be0e6"></i>χ</span><span><i class="legend-dot" style="background:#f6bd65"></i>χ̇</span></div></div>
@@ -396,7 +396,7 @@ select{width:100%;background:#0a1726;border:1px solid var(--line);border-radius:
           <button class="btn small" id="lcdmReset">↺ Planck reference</button>
         </div>
         <div class="compare-metrics">
-          <div class="compare-metric"><div class="label">ΛCDM ΩΛ</div><div class="num amber" id="cmpOl">0.685</div><div class="note">flach: ΩΛ = 1 − Ωₘ</div></div>
+          <div class="compare-metric"><div class="label">ΛCDM ΩΛ</div><div class="num amber" id="cmpOl">0.685</div><div class="note">flat model: ΩΛ = 1 − Ωₘ</div></div>
           <div class="compare-metric"><div class="label">Reference age today</div><div class="num" id="cmpAge">13.8 Gyr</div><div class="note">analytic matter + Λ estimate</div></div>
           <div class="compare-metric"><div class="label">Δt simuliert</div><div class="num cyan" id="cmpElapsed">0.0 Gyr</div><div class="note">H₀-normalisierte Zeitachse</div></div>
           <div class="compare-metric"><div class="label">Δ ln(a) · Modell − ΛCDM</div><div class="num" id="cmpDelta">0.000</div><div class="note">Expansion-shape deviation</div></div>
