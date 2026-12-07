@@ -8,7 +8,7 @@
 
 ## Project website
 
-This repository is prepared for GitHub Pages. After the first successful deployment, the project page will normally be available at:
+The live project page is available at:
 
 `https://destino931.github.io/cosmic-lung-hypothesis/`
 
@@ -44,7 +44,6 @@ Then select **GitHub Actions** as the Pages source as described above.
 - `index.html` — project landing page, model summary, equations, scientific status, references and downloads.
 - `simulation/index.html` — standalone interactive Cosmic Lung Lab (v2), embedded in the project site and also accessible directly.
 - `assets/papers/` — current v2.3 manuscript in PDF and editable DOCX form.
-- `archive/` — earlier versions 2.0–2.2, retained as a version history.
 - `research/` — Python integration source, numerical CSV output and simulation summary.
 - `assets/figures/` — numerical figure and simulation previews.
 - `.github/workflows/pages.yml` — automated GitHub Pages deployment.
