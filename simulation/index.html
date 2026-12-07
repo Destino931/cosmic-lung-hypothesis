@@ -85,7 +85,7 @@ select{width:100%;background:#0a1726;border:1px solid var(--line);border-radius:
 .open-hypotheses-list li{position:relative;counter-increment:open;min-height:62px;padding:13px 10px 13px 42px;border-bottom:1px solid rgba(47,65,81,.55);color:#d5e0e9;font-size:11px;line-height:1.55}
 .open-hypotheses-list li:before{content:"0" counter(open);position:absolute;left:0;top:14px;color:#e6bb79;font:10px ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.08em}
 .open-hypotheses-list li:last-child{grid-column:1/-1}
-.open-hypotheses-foot{padding:13px 24px 17px;color:#92a7ba;font-size:10px;line-height:1.6;background:rgba(5,15,25,.35)}
+.open-hypotheses-foot{padding:13px 24px 17px;color:#92a7ba;font-size:10px;line-height:1.6;background:rgba(5,15,25,.35)}.hypothesis-jump{display:inline-flex;margin:10px 0 0;padding:9px 12px;border:1px solid rgba(107,224,230,.38);border-radius:9px;color:#8ce3e1;text-decoration:none;font-size:10px;font-weight:750;letter-spacing:.04em}.hypothesis-jump:hover{background:rgba(107,224,230,.1);border-color:#6be0e6}
 
 .hypothesis-lab{max-width:1600px;margin:30px auto 16px;padding:0 clamp(14px,2.4vw,36px)}
 .hypothesis-lab-heading{margin:0 0 17px;padding:22px 24px;border:1px solid rgba(107,224,230,.2);border-radius:var(--radius);background:linear-gradient(110deg,rgba(23,54,76,.72),rgba(13,26,42,.82));box-shadow:var(--shadow)}
@@ -114,7 +114,7 @@ select{width:100%;background:#0a1726;border:1px solid var(--line);border-radius:
 @media(max-width:560px){.hypothesis-lab{padding:0 11px;margin-top:22px}.hypothesis-lab-heading{padding:17px}.module-body{padding:12px}.module-controls,.module-controls-wide{grid-template-columns:1fr;gap:4px}.module-readouts{grid-template-columns:1fr 1fr}.module-readouts-wide{grid-template-columns:1fr 1fr}.module-canvas{height:205px}.module-canvas-tall{height:235px}.module-intro{min-height:0}}
 
 @media(max-width:850px){.compare-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:560px){.open-hypotheses-head{display:block;padding:18px 16px 14px}.open-hypotheses-tag{display:inline-flex;margin-top:12px}.open-hypotheses-list{grid-template-columns:1fr;padding:8px 16px 12px;gap:0}.open-hypotheses-list li{min-height:0;padding:12px 8px 12px 38px}.open-hypotheses-list li:last-child{grid-column:auto}.open-hypotheses-foot{padding:12px 16px 15px}.compare-controls{display:block}.compare-controls .control{margin:0 0 12px}.compare-metrics{grid-template-columns:repeat(2,minmax(0,1fr));padding-left:12px;padding-right:12px}.compare-charts{padding-left:12px;padding-right:12px}#space3dCanvas{height:310px}.space-tools .hint{width:100%;margin-left:0}}
+@media(max-width:560px){.open-hypotheses-head{display:block;padding:18px 16px 14px}.open-hypotheses-tag{display:inline-flex;margin-top:12px}.open-hypotheses-list{grid-template-columns:1fr;padding:8px 16px 12px;gap:0}.open-hypotheses-list li{min-height:0;padding:12px 8px 12px 38px}.open-hypotheses-list li:last-child{grid-column:auto}.open-hypotheses-foot{padding:12px 16px 15px}.hypothesis-jump{display:flex;width:max-content;max-width:100%}.compare-controls{display:block}.compare-controls .control{margin:0 0 12px}.compare-metrics{grid-template-columns:repeat(2,minmax(0,1fr));padding-left:12px;padding-right:12px}.compare-charts{padding-left:12px;padding-right:12px}#space3dCanvas{height:310px}.space-tools .hint{width:100%;margin-left:0}}
 
 .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:#193149;border:1px solid #3a617f;color:#eaf7ff;padding:10px 15px;border-radius:12px;font-size:12px;opacity:0;pointer-events:none;transition:.2s;z-index:20;box-shadow:var(--shadow)}.toast.show{opacity:1;transform:translate(-50%,0)}
 @media(max-width:1250px){.layout{grid-template-columns:250px minmax(0,1fr)}.right-col{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr}.metrics{grid-template-columns:repeat(5,minmax(0,1fr))}}
@@ -150,7 +150,7 @@ select{width:100%;background:#0a1726;border:1px solid var(--line);border-radius:
       <li>That matter enters a white hole in a second manifold.</li>
       <li>That the universe undergoes an eternal cycle or that the model replaces ΛCDM.</li>
     </ol>
-    <div class="open-hypotheses-foot">The lab tests the covariant two-sector scalar-field toy model and selected independent diagnostics. It does not simulate a black-hole-to-white-hole transition, a second spacetime, or a complete cyclic universe.</div>
+    <div class="open-hypotheses-foot">The lab tests the covariant two-sector scalar-field toy model and selected independent diagnostics. It does not simulate a black-hole-to-white-hole transition, a second spacetime, or a complete cyclic universe. <a class="hypothesis-jump" href="#hypothesisLab">Explore the interactive hypothesis models ↓</a></div>
   </section>
 
   <div class="layout">
