@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -178,12 +178,12 @@ select{width:100%;background:#0a1726;border:1px solid var(--line);border-radius:
 <div class="app">
   <header class="topbar">
     <div class="brand"><div class="logo">◉</div><div><h1>COSMIC LUNG <span>LAB</span></h1><p>INTERACTIVE COSMOLOGY SANDBOX · MODEL v2.3 · UI v2.0</p></div></div>
-    <div class="top-actions"><span class="pill"><i class="dot"></i> WebGL 3D · Three.js engine</span><button class="btn subtle" id="exportCsv">⇩ CSV exportieren</button><button class="btn subtle" id="exportConfig">⚙ Parameter exportieren</button></div>
+    <div class="top-actions"><span class="pill"><i class="dot"></i> WebGL 3D · Three.js engine</span><button class="btn subtle" id="exportCsv">⇩ Export CSV</button><button class="btn subtle" id="exportConfig">⚙ Export parameters</button></div>
   </header>
 
   <section class="intro">
-    <div><div class="kicker">Numerisches Gedankenlabor</div><h2>Zwei Materiesektoren. Ein gemeinsames Feld.</h2><p>Untersuche, wie ein oszillierendes k-Essence-Skalarfeld die komovierenden Dichten zweier Sektoren gegenläufig verändert. Alle Kurven werden lokal im Browser aus den Modellgleichungen integriert.</p></div>
-    <div class="mode-switch" role="group" aria-label="Kosmologisches Modell"><button class="active" data-mode="gr">KLASSISCHE GR</button><button data-mode="lqc">LQC BOUNCE-TEST</button></div>
+    <div><div class="kicker">NUMERICAL COSMOLOGY LAB</div><h2>Two matter sectors. One shared field.</h2><p>Explore how an oscillating k-essence scalar field drives opposite changes in the comoving densities of two matter sectors. All trajectories are integrated locally in your browser from the model equations.</p></div>
+    <div class="mode-switch" role="group" aria-label="Cosmological model"><button class="active" data-mode="gr">CLASSICAL GR</button><button data-mode="lqc">LQC BOUNCE-TEST</button></div>
   </section>
 
   
@@ -217,8 +217,8 @@ select{width:100%;background:#0a1726;border:1px solid var(--line);border-radius:
       </div>
     </div>
     <div class="evolution-bar" aria-label="Live gravitational evolution diagnostics">
-      <div class="evolution-stat"><span>LIVE STAR TRACERS</span><strong id="evoStarCount">480</strong><small>Leapfrog-integrated test particles</small></div>
-      <div class="evolution-stat"><span>GRAVITY SOLVER</span><strong id="evoSolver">3-body + stellar tracers</strong><small>Softened Newtonian potential · adaptive substeps</small></div>
+      <div class="evolution-stat"><span>LIVE STAR TRACERS</span><strong id="evoStarCount">1,800</strong><small>Leapfrog-integrated test particles</small></div>
+      <div class="evolution-stat"><span>GRAVITY SOLVER</span><strong id="evoSolver">3 galaxy cores + stellar tracers</strong><small>Softened Newtonian potential · adaptive substeps</small></div>
       <div class="evolution-stat"><span>GALAXY ENCOUNTERS</span><strong id="evoEncounter">No close encounter</strong><small id="evoEncounterNote">Tidal interaction evolves continuously</small></div>
       <div class="evolution-stat"><span>INTEGRATION TIME</span><strong id="evoTime">0.00 model units</strong><small id="evoStepNote">Velocity-Verlet / leapfrog integration</small></div>
     </div>
@@ -305,99 +305,99 @@ select{width:100%;background:#0a1726;border:1px solid var(--line);border-radius:
       <div class="controls">
         <section class="control-section">
           <div class="section-title">Skalarfeld <span>Wirkung P(X, χ)</span></div>
-          <div class="control"><div class="control-top"><label for="beta">Kopplung β</label><output class="value" id="betaVal">0.50</output></div><input id="beta" type="range" min="0" max="1.5" step="0.01" value="0.5"><div class="range-limits"><span>0</span><span>1.5</span></div></div>
-          <div class="control"><div class="control-top"><label for="mass">Feldmasse m</label><output class="value" id="massVal">2.00</output></div><input id="mass" type="range" min="0.2" max="4" step="0.05" value="2"><div class="range-limits"><span>0.2</span><span>4</span></div></div>
-          <div class="control"><div class="control-top"><label for="lambda">Selbstkopplung λ</label><output class="value" id="lambdaVal">0.10</output></div><input id="lambda" type="range" min="0" max="0.8" step="0.01" value="0.1"><div class="range-limits"><span>0</span><span>0.8</span></div></div>
-          <div class="control"><div class="control-top"><label for="eta">Kinetischer Term η</label><output class="value" id="etaVal">0.10</output></div><input id="eta" type="range" min="0" max="0.8" step="0.01" value="0.1"><div class="range-limits"><span>0</span><span>0.8</span></div></div>
-          <div class="control"><div class="control-top"><label for="scaleM">Skala M</label><output class="value" id="scaleMVal">2.00</output></div><input id="scaleM" type="range" min="0.5" max="4" step="0.05" value="2"><div class="range-limits"><span>0.5</span><span>4</span></div></div>
+          <div class="control"><div class="control-top"><label for="beta">Coupling β</label><output class="value" id="betaVal">0.50</output></div><input id="beta" type="range" min="0" max="1.5" step="0.01" value="0.5"><div class="range-limits"><span>0</span><span>1.5</span></div></div>
+          <div class="control"><div class="control-top"><label for="mass">Field mass m</label><output class="value" id="massVal">2.00</output></div><input id="mass" type="range" min="0.2" max="4" step="0.05" value="2"><div class="range-limits"><span>0.2</span><span>4</span></div></div>
+          <div class="control"><div class="control-top"><label for="lambda">Self-coupling λ</label><output class="value" id="lambdaVal">0.10</output></div><input id="lambda" type="range" min="0" max="0.8" step="0.01" value="0.1"><div class="range-limits"><span>0</span><span>0.8</span></div></div>
+          <div class="control"><div class="control-top"><label for="eta">Kinetic coefficient η</label><output class="value" id="etaVal">0.10</output></div><input id="eta" type="range" min="0" max="0.8" step="0.01" value="0.1"><div class="range-limits"><span>0</span><span>0.8</span></div></div>
+          <div class="control"><div class="control-top"><label for="scaleM">Scale M</label><output class="value" id="scaleMVal">2.00</output></div><input id="scaleM" type="range" min="0.5" max="4" step="0.05" value="2"><div class="range-limits"><span>0.5</span><span>4</span></div></div>
         </section>
         <section class="control-section">
           <div class="section-title">Anfangsbedingungen <span>t = 0</span></div>
-          <div class="control"><div class="control-top"><label for="chi0">Feld χ₀</label><output class="value" id="chi0Val">0.150</output></div><input id="chi0" type="range" min="-0.5" max="0.5" step="0.005" value="0.15"><div class="range-limits"><span>−0.5</span><span>+0.5</span></div></div>
-          <div class="control"><div class="control-top"><label for="u0">Feldgeschwindigkeit χ̇₀</label><output class="value" id="u0Val">0.000</output></div><input id="u0" type="range" min="-0.8" max="0.8" step="0.005" value="0"><div class="range-limits"><span>−0.8</span><span>+0.8</span></div></div>
-          <div class="control"><div class="control-top"><label for="rhoA">Materiedichte ρA₀</label><output class="value" id="rhoAVal">0.020</output></div><input id="rhoA" type="range" min="0.002" max="0.08" step="0.001" value="0.02"><div class="range-limits"><span>0.002</span><span>0.08</span></div></div>
-          <div class="control"><div class="control-top"><label for="rhoB">Materiedichte ρB₀</label><output class="value" id="rhoBVal">0.015</output></div><input id="rhoB" type="range" min="0.002" max="0.08" step="0.001" value="0.015"><div class="range-limits"><span>0.002</span><span>0.08</span></div></div>
-          <div class="control"><div class="control-top"><label for="duration">Simulationsdauer</label><output class="value" id="durationVal">100</output></div><input id="duration" type="range" min="20" max="120" step="5" value="100"><div class="range-limits"><span>20</span><span>120</span></div></div>
-          <div class="control"><div class="control-top"><label for="branch">Anfangszweig</label></div><select id="branch"><option value="1">Expansion (H₀ &gt; 0)</option><option value="-1">Kontraktion (H₀ &lt; 0)</option></select></div>
+          <div class="control"><div class="control-top"><label for="chi0">Initial field χ₀</label><output class="value" id="chi0Val">0.150</output></div><input id="chi0" type="range" min="-0.5" max="0.5" step="0.005" value="0.15"><div class="range-limits"><span>−0.5</span><span>+0.5</span></div></div>
+          <div class="control"><div class="control-top"><label for="u0">Initial field velocity χ̇₀</label><output class="value" id="u0Val">0.000</output></div><input id="u0" type="range" min="-0.8" max="0.8" step="0.005" value="0"><div class="range-limits"><span>−0.8</span><span>+0.8</span></div></div>
+          <div class="control"><div class="control-top"><label for="rhoA">Initial matter density ρA₀</label><output class="value" id="rhoAVal">0.020</output></div><input id="rhoA" type="range" min="0.002" max="0.08" step="0.001" value="0.02"><div class="range-limits"><span>0.002</span><span>0.08</span></div></div>
+          <div class="control"><div class="control-top"><label for="rhoB">Initial matter density ρB₀</label><output class="value" id="rhoBVal">0.015</output></div><input id="rhoB" type="range" min="0.002" max="0.08" step="0.001" value="0.015"><div class="range-limits"><span>0.002</span><span>0.08</span></div></div>
+          <div class="control"><div class="control-top"><label for="duration">Integration duration</label><output class="value" id="durationVal">100</output></div><input id="duration" type="range" min="20" max="120" step="5" value="100"><div class="range-limits"><span>20</span><span>120</span></div></div>
+          <div class="control"><div class="control-top"><label for="branch">Initial branch</label></div><select id="branch"><option value="1">Expansion (H₀ &gt; 0)</option><option value="-1">Kontraktion (H₀ &lt; 0)</option></select></div>
         </section>
         <section class="control-section" id="lqcControls" hidden>
-          <div class="section-title">Effektive LQC-Korrektur <span>separates Modul</span></div>
-          <div class="control"><div class="control-top"><label for="rhoC">Kritische Dichte ρc</label><output class="value" id="rhoCVal">0.410</output></div><input id="rhoC" type="range" min="0.12" max="1.2" step="0.01" value="0.41"><div class="range-limits"><span>0.12</span><span>1.2</span></div></div>
+          <div class="section-title">Effective LQC correction <span>separate module</span></div>
+          <div class="control"><div class="control-top"><label for="rhoC">Critical density ρc</label><output class="value" id="rhoCVal">0.410</output></div><input id="rhoC" type="range" min="0.12" max="1.2" step="0.01" value="0.41"><div class="range-limits"><span>0.12</span><span>1.2</span></div></div>
         </section>
         <section class="control-section">
-          <div class="section-title">Startkonfigurationen</div>
-          <div class="preset-row"><button class="btn small" data-preset="reference">Referenz</button><button class="btn small" data-preset="strong">Starke Kopplung</button><button class="btn small" data-preset="slow">Langsames Feld</button><button class="btn small" data-preset="bounce">Bounce-Test</button></div>
+          <div class="section-title">Initial presets</div>
+          <div class="preset-row"><button class="btn small" data-preset="reference">Reference</button><button class="btn small" data-preset="strong">Strong coupling</button><button class="btn small" data-preset="slow">Slow field</button><button class="btn small" data-preset="bounce">Bounce-Test</button></div>
         </section>
-        <div class="control-actions"><button class="btn primary" id="calculate">↻ Neu berechnen</button><button class="btn" id="reset">Zurücksetzen</button></div>
-        <div class="control-actions"><button class="btn" id="play">▶ Abspielen</button><button class="btn" id="step">Ein Schritt →</button></div>
+        <div class="control-actions"><button class="btn primary" id="calculate">↻ Recalculate</button><button class="btn" id="reset">Reset</button></div>
+        <div class="control-actions"><button class="btn" id="play">▶ Play</button><button class="btn" id="step">Step →</button></div>
       </div>
     </aside>
 
     <main class="workspace">
       <section class="stage">
         <div class="stage-top"><div class="stage-title">Bicamerales Austauschmodell</div><span class="live-tag" id="stageMode">GR · BASELINE</span></div>
-        <canvas id="lungCanvas" aria-label="Visualisierung der beiden Materiesektoren und des gemeinsamen Skalarfeldes"></canvas>
-        <div class="stage-bottom"><span><strong id="stagePhase">Feld ruht am Umkehrpunkt</strong></span><span>Gemeinsames Feld χ · keine direkte A→B-Materiebrücke</span></div>
+        <canvas id="lungCanvas" aria-label="Visualization of the two matter sectors and their shared scalar field"></canvas>
+        <div class="stage-bottom"><span><strong id="stagePhase">Field is at a turning point</strong></span><span>Shared field χ · no direct A→B matter bridge</span></div>
       </section>
       <section class="metrics">
-        <div class="metric"><div class="label">Skalenfaktor a</div><div class="number cyan" id="metricA">1.000</div><div class="foot">a₀ = 1</div></div>
+        <div class="metric"><div class="label">Scale factor a</div><div class="number cyan" id="metricA">1.000</div><div class="foot">a₀ = 1</div></div>
         <div class="metric"><div class="label">Hubble H</div><div class="number blue" id="metricH">+0.1635</div><div class="foot" id="hubbleState">Expansion</div></div>
-        <div class="metric"><div class="label">Gesamtdichte ρ</div><div class="number amber" id="metricRho">0.0802</div><div class="foot" id="rhoFoot">Planck-normalisierte Einheiten</div></div>
+        <div class="metric"><div class="label">Total density ρ</div><div class="number amber" id="metricRho">0.0802</div><div class="foot" id="rhoFoot">Planck-normalized units</div></div>
         <div class="metric"><div class="label">Schallgeschwindigkeit²</div><div class="number green" id="metricCs">1.0000</div><div class="foot">cₛ² = Pₓ / D</div></div>
         <div class="metric"><div class="label">Erhaltungsdrift</div><div class="number pink" id="metricDrift">0.0e+0</div><div class="foot">ρA ρB a⁶ / konstant</div></div>
       </section>
       <section class="chart-grid">
-        <div class="chart-card"><div class="chart-title"><h4>Skalarfeld χ(t)</h4><span>Feld & Geschwindigkeit</span></div><canvas id="chartField"></canvas><div class="chart-legend"><span><i class="legend-dot" style="background:#6be0e6"></i>χ</span><span><i class="legend-dot" style="background:#f6bd65"></i>χ̇</span></div></div>
-        <div class="chart-card"><div class="chart-title"><h4>Komovierende Sektoren</h4><span>auf Anfangswert normiert</span></div><canvas id="chartSectors"></canvas><div class="chart-legend"><span><i class="legend-dot" style="background:#79aaff"></i>ρA a³</span><span><i class="legend-dot" style="background:#f38bbd"></i>ρB a³</span></div></div>
-        <div class="chart-card"><div class="chart-title"><h4>Hubble-Parameter H(t)</h4><span id="hChartLabel">klassische GR</span></div><canvas id="chartH"></canvas><div class="chart-legend"><span><i class="legend-dot" style="background:#77d6a5"></i>H</span><span><i class="legend-dot" style="background:#f6bd65"></i>H = 0</span></div></div>
+        <div class="chart-card"><div class="chart-title"><h4>Scalar field χ(t)</h4><span>Field and velocity</span></div><canvas id="chartField"></canvas><div class="chart-legend"><span><i class="legend-dot" style="background:#6be0e6"></i>χ</span><span><i class="legend-dot" style="background:#f6bd65"></i>χ̇</span></div></div>
+        <div class="chart-card"><div class="chart-title"><h4>Comoving sectors</h4><span>normalized to initial value</span></div><canvas id="chartSectors"></canvas><div class="chart-legend"><span><i class="legend-dot" style="background:#79aaff"></i>ρA a³</span><span><i class="legend-dot" style="background:#f38bbd"></i>ρB a³</span></div></div>
+        <div class="chart-card"><div class="chart-title"><h4>Hubble-Parameter H(t)</h4><span id="hChartLabel">classical GR</span></div><canvas id="chartH"></canvas><div class="chart-legend"><span><i class="legend-dot" style="background:#77d6a5"></i>H</span><span><i class="legend-dot" style="background:#f6bd65"></i>H = 0</span></div></div>
         <div class="chart-card"><div class="chart-title"><h4>Energiedichte-Budget</h4><span>Komponenten relativ zu ρ₀</span></div><canvas id="chartEnergy"></canvas><div class="chart-legend"><span><i class="legend-dot" style="background:#79aaff"></i>ρA</span><span><i class="legend-dot" style="background:#f38bbd"></i>ρB</span><span><i class="legend-dot" style="background:#6be0e6"></i>ρχ</span></div></div>
       </section>
       <section class="panel compare-panel" aria-labelledby="compareHeading">
-        <div class="panel-head"><h3 id="compareHeading">Kosmologischer Benchmark · ΛCDM</h3><span class="sub">Planck-2018-Baseline</span></div>
-        <div class="compare-intro">Deine Cosmic-Lung-Zeitreihe wird auf denselben anfänglichen Betrag des Hubble-Parameters wie das Referenzmodell normiert. So lassen sich die <em>Verlaufsformen</em> vergleichen, obwohl die Cosmic-Lung-Parameter dimensionslos und nicht an Beobachtungen angepasst sind.</div>
+        <div class="panel-head"><h3 id="compareHeading">Cosmological benchmark · ΛCDM</h3><span class="sub">Planck-2018-Baseline</span></div>
+        <div class="compare-intro">Deine Cosmic-Lung-Zeitreihe wird auf denselben anfänglichen Betrag des Hubble-Parameters wie das Referencemodell normiert. So lassen sich die <em>Verlaufsformen</em> vergleichen, obwohl die Cosmic-Lung-Parameter dimensionslos und nicht an Beobachtungen angepasst sind.</div>
         <div class="compare-controls">
           <div class="control"><div class="control-top"><label for="lcdmH0">ΛCDM H₀ (km/s/Mpc)</label><output class="value" id="lcdmH0Val">67.4</output></div><input id="lcdmH0" type="range" min="60" max="80" step="0.1" value="67.4"><div class="range-limits"><span>60</span><span>80</span></div></div>
           <div class="control"><div class="control-top"><label for="lcdmOm">Materiedichte Ωₘ</label><output class="value" id="lcdmOmVal">0.315</output></div><input id="lcdmOm" type="range" min="0.25" max="0.40" step="0.001" value="0.315"><div class="range-limits"><span>0.25</span><span>0.40</span></div></div>
-          <button class="btn small" id="lcdmReset">↺ Planck-Referenz</button>
+          <button class="btn small" id="lcdmReset">↺ Planck-Reference</button>
         </div>
         <div class="compare-metrics">
           <div class="compare-metric"><div class="label">ΛCDM ΩΛ</div><div class="num amber" id="cmpOl">0.685</div><div class="note">flach: ΩΛ = 1 − Ωₘ</div></div>
-          <div class="compare-metric"><div class="label">Referenzalter heute</div><div class="num" id="cmpAge">13.8 Gyr</div><div class="note">analytisch aus Matter + Λ</div></div>
+          <div class="compare-metric"><div class="label">Referencealter heute</div><div class="num" id="cmpAge">13.8 Gyr</div><div class="note">analytisch aus Matter + Λ</div></div>
           <div class="compare-metric"><div class="label">Δt simuliert</div><div class="num cyan" id="cmpElapsed">0.0 Gyr</div><div class="note">H₀-normalisierte Zeitachse</div></div>
-          <div class="compare-metric"><div class="label">Δ ln(a) · Modell − ΛCDM</div><div class="num" id="cmpDelta">0.000</div><div class="note">Abweichung der Expansionsform</div></div>
+          <div class="compare-metric"><div class="label">Δ ln(a) · Modell − ΛCDM</div><div class="num" id="cmpDelta">0.000</div><div class="note">Expansion-shape deviation</div></div>
         </div>
         <div class="chart-grid compare-charts">
           <div class="chart-card"><div class="chart-title"><h4>Expansion · ln(a/a₀)</h4><span>Δt (Gyr) · gleiche Anfangs-H₀-Normierung</span></div><canvas id="chartCompareA"></canvas><div class="chart-legend"><span><i class="legend-dot" style="background:#6be0e6"></i>Cosmic Lung</span><span><i class="legend-dot" style="background:#f6bd65"></i>ΛCDM</span></div></div>
           <div class="chart-card"><div class="chart-title"><h4>Hubble-Verlauf · H / |H₀|</h4><span>Δt (Gyr) · dimensionslos normiert</span></div><canvas id="chartCompareH"></canvas><div class="chart-legend"><span><i class="legend-dot" style="background:#6be0e6"></i>Cosmic Lung</span><span><i class="legend-dot" style="background:#f6bd65"></i>ΛCDM</span></div></div>
         </div>
-        <div class="compare-legend"><span><i class="legend-line" style="background:#6be0e6"></i>Cosmic-Lung-Spielzeugmodell</span><span><i class="legend-line" style="background:#f6bd65"></i>flaches ΛCDM, Planck 2018</span><span id="cmpTimeNote">Zeitachse wird aus dem anfänglichen |H| kalibriert.</span></div>
-        <div class="compare-note"><strong>Wissenschaftliche Einordnung:</strong> Referenzwerte: H₀ = 67,4 km s⁻¹ Mpc⁻¹ und Ωₘ = 0,315; daraus folgt für ein flaches Modell ΩΛ = 0,685. Die Referenzkurve beschreibt die späte Expansion mit Materie + kosmologischer Konstante; Strahlung wird für diese Zukunfts-/Spätzeitdarstellung vernachlässigt. Die Normierung gleicht nur den anfänglichen Betrag von H an – sie ist <strong>kein Datenfit</strong> und kein Beleg dafür, dass das Cosmic-Lung-Modell ΛCDM ersetzt. Quelle: <a href="https://doi.org/10.1051/0004-6361/201833910" target="_blank" rel="noopener" style="color:#f6bd65">Planck Collaboration (2020), A&A 641, A6</a>.</div>
+        <div class="compare-legend"><span><i class="legend-line" style="background:#6be0e6"></i>Cosmic Lung toy model</span><span><i class="legend-line" style="background:#f6bd65"></i>Flat ΛCDM, Planck 2018</span><span id="cmpTimeNote">The time axis is calibrated from the initial |H|.</span></div>
+        <div class="compare-note"><strong>Scientific context:</strong> Referencewerte: H₀ = 67,4 km s⁻¹ Mpc⁻¹ und Ωₘ = 0,315; daraus folgt für ein flaches Modell ΩΛ = 0,685. Die Referencekurve beschreibt die späte Expansion mit Materie + kosmologischer Konstante; Strahlung wird für diese Zukunfts-/Spätzeitdarstellung vernachlässigt. Die Normierung gleicht nur den anfänglichen Betrag von H an – sie ist <strong>kein Datenfit</strong> und kein Beleg dafür, dass das Cosmic-Lung-Modell ΛCDM ersetzt. Quelle: <a href="https://doi.org/10.1051/0004-6361/201833910" target="_blank" rel="noopener" style="color:#f6bd65">Planck Collaboration (2020), A&A 641, A6</a>.</div>
       </section>
 
       <section class="panel space-panel" aria-labelledby="spaceHeading">
-        <div class="panel-head"><h3 id="spaceHeading">3D-Raumzeit-Expansion</h3><span class="sub">interaktives Koordinatengitter</span></div>
-        <div class="space-tools"><button class="btn small" id="spaceSpin">⟳ Auto-Rotation: Aus</button><button class="btn small subtle" id="spaceReset">Ansicht zurücksetzen</button><span class="hint">Mit Maus oder Finger ziehen · Scrollen nicht blockiert</span></div>
-        <canvas id="space3dCanvas" aria-label="Interaktive 3D-Ansicht zweier expandierender räumlicher Gitternetze"></canvas>
-        <div class="space-caption"><span><strong style="color:#6be0e6">Links · Cosmic Lung</strong> — Gittergröße folgt a(t)/a₀</span><span><strong style="color:#f6bd65">Rechts · ΛCDM</strong> — Planck-Referenz zum selben normierten Zeitpunkt</span><span>Gittermaßstab logarithmisch komprimiert</span></div>
+        <div class="panel-head"><h3 id="spaceHeading">3D spacetime expansion</h3><span class="sub">Interactive coordinate grid</span></div>
+        <div class="space-tools"><button class="btn small" id="spaceSpin">⟳ Auto-rotate: Off</button><button class="btn small subtle" id="spaceReset">Reset view</button><span class="hint">Drag with mouse or touch · page scrolling remains enabled</span></div>
+        <canvas id="space3dCanvas" aria-label="Interactive 3D view of two expanding spatial grids"></canvas>
+        <div class="space-caption"><span><strong style="color:#6be0e6">Left · Cosmic Lung</strong> — Gittergröße folgt a(t)/a₀</span><span><strong style="color:#f6bd65">Right · ΛCDM</strong> — Planck-Reference zum selben normierten Zeitpunkt</span><span>Grid scale is logarithmically compressed</span></div>
       </section>
 
-      <section class="panel scrubber"><label for="scrub">ZEITVERLAUF</label><input id="scrub" type="range" min="0" max="1" step="1" value="0"><span class="time-display" id="timeDisplay">t = 0.00</span><button class="btn small" id="endBtn">Zum Ende ↦</button></section>
+      <section class="panel scrubber"><label for="scrub">TIMELINE</label><input id="scrub" type="range" min="0" max="1" step="1" value="0"><span class="time-display" id="timeDisplay">t = 0.00</span><button class="btn small" id="endBtn">Go to end ↦</button></section>
     </main>
 
     <aside class="right-col">
       <section class="panel">
-        <div class="panel-head"><h3>Live-Zustand</h3><span class="sub" id="timeIndex">t = 0.00</span></div>
+        <div class="panel-head"><h3>Live state</h3><span class="sub" id="timeIndex">t = 0.00</span></div>
         <div class="readout">
-          <div class="readout-block"><div class="readout-label">Austauschrichtung</div><div class="readout-value status-line"><i class="status-dot" id="directionDot"></i><span id="directionTitle">Umkehrpunkt</span></div><div class="readout-note" id="directionNote">Bei χ̇ ≈ 0 ist die momentane Austauschquelle klein.</div></div>
-          <div class="readout-block"><div class="readout-label">Komovierende Dichte A</div><div class="readout-value blue" id="readA">0.02000</div><div class="readout-note">qA = ρA a³ · q̇A = +βχ̇qA</div></div>
-          <div class="readout-block"><div class="readout-label">Komovierende Dichte B</div><div class="readout-value pink" id="readB">0.01500</div><div class="readout-note">qB = ρB a³ · q̇B = −βχ̇qB</div></div>
-          <div class="readout-block"><div class="readout-label">Feld-Stabilität</div><div class="readout-value status-line"><i class="status-dot" id="stabilityDot"></i><span id="stabilityTitle">Keine Ghost-/Gradientenwarnung</span></div><div class="readout-note" id="stabilityNote">Pₓ und D sind positiv; cₛ² liegt im zulässigen Bereich dieses k-Essence-Beispiels.</div></div>
-          <div class="readout-block"><div class="readout-label">Bounce-Ereignis</div><div class="readout-value" id="bounceRead">Nicht aktiv</div><div class="readout-note" id="bounceNote">Ein Bounce ist nur im separaten effektiven LQC-Modus enthalten.</div></div>
-          <div class="readout-block"><div class="readout-label">Integrationsstatus</div><div class="readout-value" id="runStatus">Bereit</div><div class="readout-note" id="runNote">Die Zeitreihe wird im Browser berechnet.</div></div>
+          <div class="readout-block"><div class="readout-label">Exchange direction</div><div class="readout-value status-line"><i class="status-dot" id="directionDot"></i><span id="directionTitle">Turning point</span></div><div class="readout-note" id="directionNote">When χ̇ ≈ 0, the instantaneous exchange source is small.</div></div>
+          <div class="readout-block"><div class="readout-label">Comoving density A</div><div class="readout-value blue" id="readA">0.02000</div><div class="readout-note">qA = ρA a³ · q̇A = +βχ̇qA</div></div>
+          <div class="readout-block"><div class="readout-label">Comoving density B</div><div class="readout-value pink" id="readB">0.01500</div><div class="readout-note">qB = ρB a³ · q̇B = −βχ̇qB</div></div>
+          <div class="readout-block"><div class="readout-label">Field stability</div><div class="readout-value status-line"><i class="status-dot" id="stabilityDot"></i><span id="stabilityTitle">No ghost or gradient instability warning</span></div><div class="readout-note" id="stabilityNote">Pₓ and D are positive; cₛ² is within the allowed range of this k-essence example.</div></div>
+          <div class="readout-block"><div class="readout-label">Bounce event</div><div class="readout-value" id="bounceRead">Inactive</div><div class="readout-note" id="bounceNote">A bounce is included only in the separate effective LQC mode.</div></div>
+          <div class="readout-block"><div class="readout-label">Integration status</div><div class="readout-value" id="runStatus">Ready</div><div class="readout-note" id="runNote">The time series is computed in the browser.</div></div>
         </div>
       </section>
       <section class="panel">
-        <div class="panel-head"><h3>Gleichungs-Kern</h3><span class="sub">MPl = 1</span></div>
+        <div class="panel-head"><h3>Core equations</h3><span class="sub">MPl = 1</span></div>
         <div class="formula">
           <div class="eq">P(X,χ) = X + ηX²/M⁴ − V(χ)</div>
           <div class="eq">V = V₀ + ½m²χ² + ¼λχ⁴</div>
@@ -405,7 +405,7 @@ select{width:100%;background:#0a1726;border:1px solid var(--line);border-radius:
           <div class="eq">ρȦ + 3HρA = +βχ̇ρA</div>
           <div class="eq">ρḂ + 3HρB = −βχ̇ρB</div>
           <div class="eq">ρA ρB a⁶ = konstant</div>
-          <p>Die Sektoren tauschen in diesem Minimalmodell nicht direkt Materie miteinander aus. Beide koppeln an dasselbe Feld χ; dessen Energie bilanziert die Austauschquellen.</p>
+          <p>In this minimal model, the sectors do not exchange matter directly. Both couple to the same field χ, whose energy accounts for the exchange source terms.</p>
         </div>
       </section>
     </aside>
@@ -413,39 +413,39 @@ select{width:100%;background:#0a1726;border:1px solid var(--line);border-radius:
 
   <section class="bottom-grid">
     <article class="panel info-card">
-      <h3>Was die Simulation tatsächlich löst</h3>
-      <p>Das Basismodell integriert eine homogene, räumlich flache FLRW-Kosmologie mit klassischer Allgemeiner Relativität, zwei drucklosen Materiesektoren und einem k-Essence-Skalarfeld.</p>
+      <h3>What the simulation actually solves</h3>
+      <p>The baseline model integrates a homogeneous, spatially flat FLRW cosmology in classical general relativity, with two pressureless matter sectors and a k-essence scalar field.</p>
       <span class="equation">D χ̈ + 3H Pₓ χ̇ + Vχ = −β(ρA − ρB)</span>
       <span class="equation">3H² = ρA + ρB + ρχ</span>
-      <p>Die numerische Integration verwendet ein Runge-Kutta-Verfahren 4. Ordnung. Die Modellparameter sind dimensionslose Demonstrationswerte und keine kosmologisch angepassten Messparameter.</p>
+      <p>Numerical integration uses a fourth-order Runge–Kutta method. Model parameters are dimensionless demonstration values, not parameters fitted to cosmological observations.</p>
     </article>
     <article class="panel info-card">
-      <h3>Gesundheit des k-Essence-Feldes</h3>
+      <h3>k-essence field stability</h3>
       <span class="equation">Pₓ = 1 + 2ηX/M⁴</span>
       <span class="equation">D = Pₓ + 2XPₓₓ = 1 + 6ηX/M⁴</span>
       <span class="equation">cₛ² = Pₓ / D</span>
-      <p>Ein positiver Wert von Pₓ und D vermeidet in diesem einfachen Modell die üblichen Ghost- und Gradient-Instabilitäten. Die Simulation zeigt zusätzlich an, falls die numerischen Werte diesen Bereich verlassen.</p>
+      <p>Positive values of Pₓ and D avoid the usual ghost and gradient instabilities in this simple model. The simulation also flags when numerical values leave this regime.</p>
     </article>
   </section>
 
   <section class="bottom-grid">
     <article class="panel info-card">
-      <h3>Optionaler Schwarzes-Loch-Diagnostiker</h3>
-      <p>Dieser separate Rechner zeigt eine lokale Gauss-Bonnet-Skalarisierungs-Bedingung auf einem Schwarzschild-Hintergrund. Er ist nicht an die kosmologische Zeitintegration gekoppelt.</p>
+      <h3>Optional black-hole Gauss–Bonnet diagnostic</h3>
+      <p>This independent diagnostic evaluates a local Gauss–Bonnet scalarization condition on a Schwarzschild background. It is not coupled to the cosmological time integration.</p>
       <div class="bh-controls">
-        <div class="control"><div class="control-top"><label for="bhMass">Schwarzschild-Masse M</label><output class="value" id="bhMassVal">1.00</output></div><input id="bhMass" type="range" min="0.5" max="5" step="0.05" value="1"></div>
-        <div class="control"><div class="control-top"><label for="gbCoupling">Kopplung ζ = α/M²</label><output class="value" id="gbCouplingVal">2.00</output></div><input id="gbCoupling" type="range" min="0" max="8" step="0.05" value="2"></div>
+        <div class="control"><div class="control-top"><label for="bhMass">Schwarzschild mass M</label><output class="value" id="bhMassVal">1.00</output></div><input id="bhMass" type="range" min="0.5" max="5" step="0.05" value="1"></div>
+        <div class="control"><div class="control-top"><label for="gbCoupling">Coupling ζ = α/M²</label><output class="value" id="gbCouplingVal">2.00</output></div><input id="gbCoupling" type="range" min="0" max="8" step="0.05" value="2"></div>
       </div>
       <canvas id="bhChart"></canvas>
-      <div class="bh-result" id="bhResult">Diagnose wird berechnet …</div>
-      <div class="warning-box">Ein negatives effektives Massequadrat nahe dem Horizont ist nur ein lokales Instabilitäts-Indiz. Für eine echte Skalarisierungs-Schwelle muss ein globales Randwert-/Eigenwertproblem gelöst werden. Kein Weißloch-Übergang wird simuliert.</div>
+      <div class="bh-result" id="bhResult">Calculating diagnostic…</div>
+      <div class="warning-box">A negative effective mass squared near the horizon is only a local instability indicator. A true scalarization threshold requires a global boundary-value/eigenvalue problem. No white-hole transition is simulated.</div>
     </article>
     <article class="panel info-card">
-      <h3>Modellgrenzen — bitte beachten</h3>
-      <p><strong>Klassische GR:</strong> Im Basismodus entsteht aus einem stabilen k-Essence-Feld kein Big Bounce. Eine kontrahierende Lösung kann in einen klassischen Kollaps laufen.</p>
-      <p><strong>LQC-Test:</strong> Der optionale Bounce-Modus ergänzt die effektive Schleifen-Quantenkosmologie-Gleichung H² = (ρ/3)(1 − ρ/ρc). Diese Korrektur ist nicht aus der hier verwendeten gemeinsamen Skalarfeld-Wirkung hergeleitet.</p>
-      <p><strong>Nicht enthalten:</strong> kein direkter Materietransfer A→B, keine zweite unabhängige Raumzeit, keine Hawking-Evaporation, kein numerischer Schwarz-Weißloch-Übergang und keine Anpassung an reale Beobachtungsdaten.</p>
-      <p><strong>Interpretation:</strong> Das ist eine reproduzierbare Simulation des mathematischen Spielzeugmodells aus Version 2.3, kein Nachweis der Cosmic-Lung-Hypothese.</p>
+      <h3>Model limitations</h3>
+      <p><strong>Klassische GR:</strong> In the baseline mode, a stable k-essence field does not produce a Big Bounce. A contracting solution can evolve into classical collapse.</p>
+      <p><strong>LQC-Test:</strong> The optional bounce mode adds the effective loop quantum cosmology equation H² = (ρ/3)(1 − ρ/ρc). This correction is not derived from the shared scalar-field action used here.</p>
+      <p><strong>Not included:</strong> no direct A→B matter transfer, no second independent spacetime, no Hawking evaporation, no numerical black-to-white-hole transition, and no fit to observational data.</p>
+      <p><strong>Interpretation:</strong> This is a reproducible simulation of the mathematical toy model in version 2.3, not evidence for the Cosmic Lung Hypothesis.</p>
     </article>
   </section>
 
@@ -560,7 +560,7 @@ select{width:100%;background:#0a1726;border:1px solid var(--line);border-radius:
     </div>
   </section>
 
-  <footer class="footer"><strong>COSMIC LUNG LAB · BROWSER v2.0</strong> · Lokale Browser-Simulation · MPl = 1 · dimensionslose Modellparameter<br>Basismodell nach der mathematischen Entwicklung v2.3; ΛCDM ist eine normierte Referenzkurve; 3D-Gitter ist eine schematische Darstellung; LQC und Schwarzloch-Diagnostik sind getrennte Zusatzmodule.</footer>
+  <footer class="footer"><strong>COSMIC LUNG LAB · BROWSER v2.0</strong> · Local browser simulation · MPl = 1 · dimensionslose Modellparameter<br>Basismodell nach der mathematischen Entwicklung v2.3; ΛCDM ist eine normierte Referencekurve; 3D-Gitter ist eine schematische Darstellung; LQC und Schwarzloch-Diagnostik sind getrennte Zusatzmodule.</footer>
 </div>
 <div class="toast" id="toast"></div>
 <script>
@@ -569,7 +569,7 @@ select{width:100%;background:#0a1726;border:1px solid var(--line);border-radius:
 const $ = id => document.getElementById(id);
 const ids = ['beta','mass','lambda','eta','scaleM','chi0','u0','rhoA','rhoB','duration','rhoC'];
 const defaults = {beta:.5,mass:2,lambda:.1,eta:.1,scaleM:2,chi0:.15,u0:0,rhoA:.02,rhoB:.015,duration:100,rhoC:.41};
-let mode='gr', data=[], current=0, playing=false, raf=0, lastFrame=0, bounceTime=null, integrationMessage='Bereit', stopReason='', paramsCache=null;
+let mode='gr', data=[], current=0, playing=false, raf=0, lastFrame=0, bounceTime=null, integrationMessage='Ready', stopReason='', paramsCache=null;
 let comparisonReady=false, comparisonMeta=null, spaceYaw=-0.62, spacePitch=0.48, spaceDragging=false, spaceLast={x:0,y:0}, spaceSpin=false, spaceSpinRaf=0;
 const fmt=(x,n=4)=>Number.isFinite(x)?x.toFixed(n):'—';
 const sci=x=>Number.isFinite(x)?x.toExponential(2):'—';
@@ -627,9 +627,9 @@ function buildComparison(){
  comparisonReady=false;comparisonMeta=null;
  syncLabels();
  const pars=lcdmParameters();
- if(!data.length){$('cmpOl').textContent=fmt(pars.Ol,3);$('cmpAge').textContent=fmt(pars.ageGyr,2)+' Gyr';$('cmpElapsed').textContent='—';$('cmpDelta').textContent='—';$('cmpTimeNote').textContent='Berechne zuerst eine Cosmic-Lung-Zeitreihe.';return;}
+ if(!data.length){$('cmpOl').textContent=fmt(pars.Ol,3);$('cmpAge').textContent=fmt(pars.ageGyr,2)+' Gyr';$('cmpElapsed').textContent='—';$('cmpDelta').textContent='—';$('cmpTimeNote').textContent='Calculate a Cosmic Lung time series first.';return;}
  const Hsim0=Math.abs(data[0].H);
- if(!(Hsim0>1e-10)){$('cmpOl').textContent=fmt(pars.Ol,3);$('cmpAge').textContent=fmt(pars.ageGyr,2)+' Gyr';$('cmpElapsed').textContent='—';$('cmpDelta').textContent='—';$('cmpTimeNote').textContent='Anfängliches |H₀| ist zu klein für die Zeitnormierung.';return;}
+ if(!(Hsim0>1e-10)){$('cmpOl').textContent=fmt(pars.Ol,3);$('cmpAge').textContent=fmt(pars.ageGyr,2)+' Gyr';$('cmpElapsed').textContent='—';$('cmpDelta').textContent='—';$('cmpTimeNote').textContent='Initial |H₀| is too small for time normalization.';return;}
  const gyrPerSim=Hsim0/pars.H0Gyr;
  data.forEach(d=>{
    const deltaGyr=d.t*gyrPerSim;
@@ -651,8 +651,8 @@ function runSimulation(){
   const y0base=[1,p.chi0,p.u0,p.rhoA,p.rhoB,0];
   const init=evaluate([...y0base,0],p,'gr');const rho0=init.rho;
   if(mode==='lqc' && rho0>=p.rhoC*.995){
-    integrationMessage='Ungültige LQC-Startdichte';stopReason='Die Anfangsdichte ist mindestens so groß wie die kritische Dichte. Erhöhe ρc oder reduziere die Anfangsdichten/Feldamplitude.';
-    data=[];buildComparison();renderAll();$('runStatus').textContent='Start nicht möglich';$('runNote').textContent=stopReason;showToast('Startdichte liegt über ρc. Parameter anpassen.');return;
+    integrationMessage='Invalid LQC initial density';stopReason='The initial density is at least as large as the critical density. Increase ρc or reduce the initial densities or field amplitude.';
+    data=[];buildComparison();renderAll();$('runStatus').textContent='Cannot start';$('runNote').textContent=stopReason;showToast('Startdichte liegt über ρc. Parameter anpassen.');return;
   }
   const branch=Number($('branch').value);
   const h0=branch*Math.sqrt(Math.max(0,mode==='lqc'?(rho0/3)*(1-rho0/p.rhoC):rho0/3));
@@ -673,16 +673,16 @@ function runSimulation(){
     if(!yn.every(Number.isFinite)){stopReason='Numerische Integration beendet: nicht-endliche Werte.';break;}
     y=yn;const e=evaluate(y,p,mode),t=(i+1)*dt;
     if(mode==='lqc' && bounceTime===null && prevH<0 && y[5]>=0){bounceTime=t;}
-    if(y[0]<=.012){stopReason='Abbruch: Skalenfaktor nähert sich in diesem Lauf der klassischen Kollapsgrenze.';push(t,y);break;}
+    if(y[0]<=.012){stopReason='Stopped: the scale factor is approaching the classical collapse limit in this run.';push(t,y);break;}
     if(e.rho> (mode==='lqc'?p.rhoC*1.08:250) || e.rho<0 || y[0]>1e5){stopReason=mode==='lqc'?'Abbruch: LQC-Dichte wurde numerisch zu weit über ρc getrieben.':'Abbruch: numerischer Kollaps / außerhalb des Demonstrationsbereichs.';push(t,y);break;}
     push(t,y);
   }
-  if(!stopReason)stopReason='Integration vollständig.';
-  current=0;integrationMessage='Berechnet';buildComparison();$('scrub').max=Math.max(0,data.length-1);$('scrub').value=0;
-  $('runStatus').textContent=data.length>1?'Berechnet':'Fehler';$('runNote').textContent=`${data.length.toLocaleString('de-DE')} Stützstellen · RK4 · Δt = ${dt.toFixed(4)}`;
-  renderAll();showToast(`Simulation berechnet · ${data.length.toLocaleString('de-DE')} Schritte`);
+  if(!stopReason)stopReason='Integration complete.';
+  current=0;integrationMessage='Computed';buildComparison();$('scrub').max=Math.max(0,data.length-1);$('scrub').value=0;
+  $('runStatus').textContent=data.length>1?'Computed':'Fehler';$('runNote').textContent=`${data.length.toLocaleString('en-US')} samples · RK4 · Δt = ${dt.toFixed(4)}`;
+  renderAll();showToast(`Simulation computed · ${data.length.toLocaleString('de-DE')} steps`);
 }
-function pause(){playing=false;if(raf)cancelAnimationFrame(raf);raf=0;lastFrame=0;$('play').textContent='▶ Abspielen';}
+function pause(){playing=false;if(raf)cancelAnimationFrame(raf);raf=0;lastFrame=0;$('play').textContent='▶ Play';}
 function play(){if(!data.length)return;if(playing){pause();return;}if(current>=data.length-1)current=0;playing=true;$('play').textContent='Ⅱ Pause';lastFrame=0;raf=requestAnimationFrame(tick);}
 function tick(ts){if(!playing)return;if(!lastFrame)lastFrame=ts;const delta=ts-lastFrame;lastFrame=ts;const stride=Math.max(1,Math.floor(delta/16));current=Math.min(data.length-1,current+stride);$('scrub').value=current;renderAll();if(current>=data.length-1){pause();return;}raf=requestAnimationFrame(tick);}
 function step(){pause();if(!data.length)return;current=Math.min(data.length-1,current+1);$('scrub').value=current;renderAll();}
@@ -693,25 +693,25 @@ function renderReadouts(){
  setMetric('metricA',fmt(d.a,3));setMetric('metricH',(d.H>=0?'+':'')+fmt(d.H,4));setMetric('metricRho',fmt(d.rho,4));setMetric('metricCs',fmt(d.cs2,4));
  const drift=Math.max(...data.map(x=>Math.abs(x.invRatio-1)));setMetric('metricDrift',sci(drift));
  $('hubbleState').textContent=d.H>1e-5?'Expansion':d.H< -1e-5?'Kontraktion':'H ≈ 0';
- $('rhoFoot').textContent=mode==='lqc'?`ρ / ρc = ${fmt(d.rho/paramsCache.rhoC,3)}`:'Planck-normalisierte Einheiten';
+ $('rhoFoot').textContent=mode==='lqc'?`ρ / ρc = ${fmt(d.rho/paramsCache.rhoC,3)}`:'Planck-normalized units';
  $('readA').textContent=fmt(d.qA,6);$('readB').textContent=fmt(d.qB,6);
  $('timeDisplay').textContent='t = '+fmt(d.t,2);$('timeIndex').textContent='t = '+fmt(d.t,2);
  $('scrub').value=current;
  const eps=1e-5;
- if(d.u>eps){$('directionTitle').textContent='χ steigt · A-Quelle positiv';$('directionNote').textContent='qA nimmt zu und qB nimmt ab (bei β > 0). Das Feld χ vermittelt die gegenläufigen Quellterme.';$('directionDot').className='status-dot';$('stagePhase').textContent='χ steigt · qA ↑ · qB ↓';}
- else if(d.u< -eps){$('directionTitle').textContent='χ fällt · B-Quelle positiv';$('directionNote').textContent='qA nimmt ab und qB nimmt zu (bei β > 0). Die Richtung der Feldbewegung hat sich umgekehrt.';$('directionDot').className='status-dot warn';$('stagePhase').textContent='χ fällt · qA ↓ · qB ↑';}
- else{$('directionTitle').textContent='Feld-Umkehrpunkt';$('directionNote').textContent='Bei χ̇ ≈ 0 sind die momentanen Austauschquellen klein; nahe dem Umkehrpunkt kann die Richtung wechseln.';$('directionDot').className='status-dot warn';$('stagePhase').textContent='Feld am Umkehrpunkt';}
+ if(d.u>eps){$('directionTitle').textContent='χ increasing · positive A source';$('directionNote').textContent='qA increases and qB decreases (for β > 0). The field χ mediates the opposite source terms.';$('directionDot').className='status-dot';$('stagePhase').textContent='χ increasing · qA ↑ · qB ↓';}
+ else if(d.u< -eps){$('directionTitle').textContent='χ decreasing · positive B source';$('directionNote').textContent='qA decreases and qB increases (for β > 0). The direction of field motion has reversed.';$('directionDot').className='status-dot warn';$('stagePhase').textContent='χ decreasing · qA ↓ · qB ↑';}
+ else{$('directionTitle').textContent='Feld-Turning point';$('directionNote').textContent='Bei χ̇ ≈ 0 sind die momentanen Austauschquellen klein; nahe dem Turning point kann die Richtung wechseln.';$('directionDot').className='status-dot warn';$('stagePhase').textContent='Feld am Turning point';}
  const stable=d.PX>0&&d.D>0&&d.cs2>0&&d.cs2<=1.000001;
- $('stabilityDot').className='status-dot'+(stable?'':' bad');$('stabilityTitle').textContent=stable?'Keine Ghost-/Gradientenwarnung':'Stabilitätsbedingung verletzt';$('stabilityNote').textContent=`Pₓ = ${fmt(d.PX,4)} · D = ${fmt(d.D,4)} · cₛ² = ${fmt(d.cs2,4)}.`;
- $('bounceRead').textContent=mode==='lqc'?(bounceTime===null?'Noch kein Bounce':`Bounce bei t ≈ ${fmt(bounceTime,3)}`):'Nicht aktiv';
- $('bounceNote').textContent=mode==='lqc'?'Effektive LQC-Korrektur ist eingeschaltet; ρ nähert sich am Bounce ρc.':'Im Basismodell gibt es keine LQC-Korrektur und keinen eingebauten Bounce.';
+ $('stabilityDot').className='status-dot'+(stable?'':' bad');$('stabilityTitle').textContent=stable?'No ghost or gradient instability warning':'Stabilitätsbedingung verletzt';$('stabilityNote').textContent=`Pₓ = ${fmt(d.PX,4)} · D = ${fmt(d.D,4)} · cₛ² = ${fmt(d.cs2,4)}.`;
+ $('bounceRead').textContent=mode==='lqc'?(bounceTime===null?'No bounce yet':`Bounce bei t ≈ ${fmt(bounceTime,3)}`):'Inactive';
+ $('bounceNote').textContent=mode==='lqc'?'Effective LQC correction ist eingeschaltet; ρ nähert sich am Bounce ρc.':'The baseline model has no LQC correction and no built-in bounce.';
  $('runStatus').textContent=integrationMessage;$('runNote').textContent=stopReason;
 }
 function drawChart(canvas,series,opts={}){
  const rect=canvas.getBoundingClientRect();const w=Math.max(260,rect.width),h=Math.max(135,rect.height);const dpr=window.devicePixelRatio||1;
  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);const c=canvas.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
  const pad={l:43,r:12,t:9,b:24},pw=w-pad.l-pad.r,ph=h-pad.t-pad.b;
- const N=data.length;if(!N){c.fillStyle='#8097ae';c.font='11px sans-serif';c.fillText('Berechne eine Simulation …',pad.l,50);return;}
+ const N=data.length;if(!N){c.fillStyle='#8097ae';c.font='11px sans-serif';c.fillText('Computing simulation…',pad.l,50);return;}
  const indices=[];const count=Math.min(900,N);for(let i=0;i<count;i++)indices.push(Math.round(i*(N-1)/Math.max(1,count-1)));
  let vals=[];series.forEach(s=>indices.forEach(i=>{const v=s.values(data[i]);if(Number.isFinite(v))vals.push(v);}));
  if(opts.zeroLine)vals.push(0);let min=Math.min(...vals),max=Math.max(...vals);if(!Number.isFinite(min)||!Number.isFinite(max)){min=-1;max=1;}if(Math.abs(max-min)<1e-12){max+=1;min-=1;}const extra=(max-min)*.12;min-=extra;max+=extra;
@@ -738,7 +738,7 @@ function drawLung(){
  c.save();c.translate(mid,cy);c.rotate(d.chi*1.1);
  for(let k=0;k<3;k++){c.strokeStyle=`rgba(107,224,230,${.55-k*.13})`;c.lineWidth=1.3;c.beginPath();c.ellipse(0,0,core+11*k,core*.58+8*k,0,0,Math.PI*2);c.stroke();}
  c.fillStyle='rgba(21,83,104,.82)';c.strokeStyle='#6be0e6';c.lineWidth=1.7;c.beginPath();c.arc(0,0,core,0,Math.PI*2);c.fill();c.stroke();c.restore();
- c.fillStyle='#e4faff';c.font='800 16px system-ui';c.textAlign='center';c.fillText('χ',mid,cy+5);c.fillStyle='#90b9cc';c.font='10px system-ui';c.fillText('GEMEINSAMES FELD',mid,cy+core+42);
+ c.fillStyle='#e4faff';c.font='800 16px system-ui';c.textAlign='center';c.fillText('χ',mid,cy+5);c.fillStyle='#90b9cc';c.font='10px system-ui';c.fillText('SHARED FIELD',mid,cy+core+42);
  // Curved exchange-source connectors: deliberately end at the common field, not at the opposite matter chamber.
  const drawCurve=(x1,y1,x2,y2,offset,color,sign)=>{c.strokeStyle=color;c.lineWidth=1.4;c.setLineDash([4,6]);c.beginPath();c.moveTo(x1,y1);c.quadraticCurveTo(mid,cy+offset,x2,y2);c.stroke();c.setLineDash([]);const t=.53,px=(1-t)*(1-t)*x1+2*(1-t)*t*mid+t*t*x2,py=(1-t)*(1-t)*y1+2*(1-t)*t*(cy+offset)+t*t*y2;c.fillStyle=color;c.beginPath();c.arc(px,py,2.5,0,Math.PI*2);c.fill();};
  drawCurve(leftX+43,cy,mid-core-5,cy-5,-38,'rgba(121,170,255,.85)',1);drawCurve(mid+core+5,cy+5,rightX-43,cy,38,'rgba(243,139,189,.85)',-1);
@@ -814,13 +814,13 @@ function drawSpace3D(){
  // Deterministic stars for a subtle depth cue.
  for(let i=0;i<75;i++){const x=((i*97)%997)/997*w,y=((i*173+31)%991)/991*h;c.fillStyle=`rgba(180,211,239,${.10+(i%4)*.035})`;c.fillRect(x,y,1,1);}
  const d=cur();
- if(!d||!comparisonReady){c.fillStyle='#91a5bc';c.font='12px system-ui';c.textAlign='center';c.fillText('Berechne zuerst eine gültige Zeitreihe.',w/2,h/2);return;}
+ if(!d||!comparisonReady){c.fillStyle='#91a5bc';c.font='12px system-ui';c.textAlign='center';c.fillText('Calculate a valid time series first.',w/2,h/2);return;}
  const first=data[0],logToy=Math.log(Math.max(d.a/first.a,1e-300)),logLCDM=d.compareLnALcdm;
  const unit=Math.min(w*.16,h*.205);
  drawSpaceGrid(c,w*.27,h*.52,unit,logToy,'#6be0e6','COSMIC LUNG',`a/a₀ = ${fmt(d.a/first.a,3)} · ln a = ${fmt(logToy,2)}`);
  drawSpaceGrid(c,w*.73,h*.52,unit,logLCDM,'#f6bd65','ΛCDM',`a/a₀ = ${logLCDM<6?fmt(d.compareALcdm,3):'10^'+fmt(logLCDM/Math.LN10,1)} · ln a = ${fmt(logLCDM,2)}`);
  c.strokeStyle='rgba(156,181,205,.18)';c.setLineDash([3,5]);c.beginPath();c.moveTo(w/2,36);c.lineTo(w/2,h-34);c.stroke();c.setLineDash([]);
- c.textAlign='center';c.fillStyle='#7892aa';c.font='9px system-ui';c.fillText('GLEICHER ZEITPUNKT · H₀-NORMIERTE ZEIT',w/2,h-12);
+ c.textAlign='center';c.fillStyle='#7892aa';c.font='9px system-ui';c.fillText('SAME EPOCH · H₀-NORMALIZED TIME',w/2,h-12);
 }
 
 function renderAll(){
@@ -832,7 +832,7 @@ function renderAll(){
  const rho0=data[0]?.rho||1;
  drawChart($('chartEnergy'),[{name:'ρA',color:'#79aaff',values:d=>d.rA/rho0},{name:'ρB',color:'#f38bbd',values:d=>d.rB/rho0},{name:'ρχ',color:'#6be0e6',values:d=>d.rhoChi/rho0}],{});
 }
-function setMode(m){mode=m;document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));$('lqcControls').hidden=m!=='lqc';$('stageMode').textContent=m==='lqc'?'LQC · EFFEKTIV':'GR · BASELINE';$('hChartLabel').textContent=m==='lqc'?'effektive LQC-Gleichung':'klassische GR';if(m==='lqc')$('branch').value='-1';else $('branch').value='1';runSimulation();}
+function setMode(m){mode=m;document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));$('lqcControls').hidden=m!=='lqc';$('stageMode').textContent=m==='lqc'?'LQC · EFFEKTIV':'GR · BASELINE';$('hChartLabel').textContent=m==='lqc'?'effektive LQC-Gleichung':'classical GR';if(m==='lqc')$('branch').value='-1';else $('branch').value='1';runSimulation();}
 function preset(name){
  if(name==='reference'){Object.entries(defaults).forEach(([k,v])=>$(k).value=v);setMode('gr');$('branch').value='1';}
  if(name==='strong'){ $('beta').value=1.15;$('mass').value=1.45;$('lambda').value=.18;$('eta').value=.12;$('scaleM').value=2;$('chi0').value=.22;$('u0').value=0;$('rhoA').value=.025;$('rhoB').value=.02;$('duration').value=100;setMode('gr');}
@@ -841,7 +841,7 @@ function preset(name){
  syncLabels();runSimulation();
 }
 function download(name,content,type){const blob=new Blob([content],{type});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1200);}
-function exportCSV(){if(!data.length){showToast('Erst eine Simulation berechnen.');return;}const header=['t_sim','t_LCDM_Gyr','a','a_LCDM','ln_a_ratio','ln_a_LCDM','chi','chi_dot','rho_A','rho_B','rho_chi','H','H_over_H0','H_LCDM_over_H0','cs2','q_A_comoving','q_B_comoving','invariant_ratio'];const rows=data.map(d=>[d.t,d.compareGyr,d.a,d.compareALcdm,d.compareLnA,d.compareLnALcdm,d.chi,d.u,d.rA,d.rB,d.rhoChi,d.H,d.compareH,d.compareHLcdm,d.cs2,d.qA,d.qB,d.invRatio].map(x=>Number(x).toPrecision(12)).join(';'));download('cosmic_lung_simulation.csv','\ufeff'+header.join(';')+'\n'+rows.join('\n'),'text/csv;charset=utf-8');showToast('CSV-Zeitreihe exportiert.');}
+function exportCSV(){if(!data.length){showToast('Calculate a simulation first.');return;}const header=['t_sim','t_LCDM_Gyr','a','a_LCDM','ln_a_ratio','ln_a_LCDM','chi','chi_dot','rho_A','rho_B','rho_chi','H','H_over_H0','H_LCDM_over_H0','cs2','q_A_comoving','q_B_comoving','invariant_ratio'];const rows=data.map(d=>[d.t,d.compareGyr,d.a,d.compareALcdm,d.compareLnA,d.compareLnALcdm,d.chi,d.u,d.rA,d.rB,d.rhoChi,d.H,d.compareH,d.compareHLcdm,d.cs2,d.qA,d.qB,d.invRatio].map(x=>Number(x).toPrecision(12)).join(';'));download('cosmic_lung_simulation.csv','\ufeff'+header.join(';')+'\n'+rows.join('\n'),'text/csv;charset=utf-8');showToast('CSV-Zeitreihe exportiert.');}
 function exportConfig(){const cfg={model:mode,branch:Number($('branch').value),parameters:getParams(),lcdmReference:{H0_km_s_Mpc:Number($('lcdmH0').value),Omega_m:Number($('lcdmOm').value),Omega_Lambda:1-Number($('lcdmOm').value),source:'Planck Collaboration 2018 results VI, A&A 641 A6, doi:10.1051/0004-6361/201833910'},notes:'Dimensionless pedagogical toy model. LCDM curve is a late-time flat matter+Lambda reference, normalized only to the initial absolute Hubble rate; not a data fit. LQC correction is a separate effective closure, not derived from the scalar action.'};download('cosmic_lung_parameters.json',JSON.stringify(cfg,null,2),'application/json');showToast('Parameterkonfiguration exportiert.');}
 function blackHoleDiagnostic(){
  const M=Number($('bhMass').value),z=Number($('gbCoupling').value),m=getParams().mass;
@@ -849,17 +849,17 @@ function blackHoleDiagnostic(){
  // Convention for this diagnostic: m_eff^2 = m^2 - alpha_GB * G_BH, z=alpha_GB/M^2.
  const vals=[],xs=[];for(let i=0;i<=120;i++){const x=1+4*i/120;xs.push(x);vals.push((m*M)**2-.75*z/Math.pow(x,6));}
  const min=vals[0],neg=min<0;drawSimpleCurve($('bhChart'),xs,vals);
- $('bhResult').innerHTML=neg?`<span style="color:#f6bd65;font-weight:750">Lokale tachyonische Tendenz am Horizont.</span> m<sub>eff</sub>² M²(r<sub>s</sub>) = ${fmt(min,4)}. Negative Werte reichen allein nicht als Nachweis einer globalen Instabilität.`:`<span style="color:#77d6a5;font-weight:750">Keine lokale tachyonische Bedingung am Horizont.</span> m<sub>eff</sub>² M²(r<sub>s</sub>) = ${fmt(min,4)}.`;
+ $('bhResult').innerHTML=neg?`<span style="color:#f6bd65;font-weight:750">Local tachyonic tendency at the horizon.</span> m<sub>eff</sub>² M²(r<sub>s</sub>) = ${fmt(min,4)}. Negative Werte reichen allein nicht als Nachweis einer globalen Instabilität.`:`<span style="color:#77d6a5;font-weight:750">Keine lokale tachyonische Bedingung am Horizont.</span> m<sub>eff</sub>² M²(r<sub>s</sub>) = ${fmt(min,4)}.`;
 }
 function drawSimpleCurve(canvas,xs,ys){const rect=canvas.getBoundingClientRect(),w=Math.max(260,rect.width),h=Math.max(120,rect.height),dpr=devicePixelRatio||1;canvas.width=w*dpr;canvas.height=h*dpr;const c=canvas.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);const p={l:42,r:12,t:10,b:24},pw=w-p.l-p.r,ph=h-p.t-p.b;let min=Math.min(0,...ys),max=Math.max(0,...ys);if(max-min<1e-9)max=min+1;let pad=(max-min)*.12;min-=pad;max+=pad;const X=i=>p.l+i/120*pw,Y=v=>p.t+(max-v)/(max-min)*ph;c.font='9px system-ui';c.textAlign='right';c.fillStyle='#7b91a8';for(let j=0;j<=4;j++){let v=max-(max-min)*j/4,yy=Y(v);c.strokeStyle='rgba(117,145,172,.16)';c.beginPath();c.moveTo(p.l,yy);c.lineTo(w-p.r,yy);c.stroke();c.fillText(fmt(v,2),p.l-6,yy+3);}if(min<0&&max>0){c.strokeStyle='rgba(246,189,101,.7)';c.setLineDash([4,4]);c.beginPath();c.moveTo(p.l,Y(0));c.lineTo(w-p.r,Y(0));c.stroke();c.setLineDash([]);}c.strokeStyle='#6be0e6';c.lineWidth=2;c.beginPath();ys.forEach((v,i)=>i?c.lineTo(X(i),Y(v)):c.moveTo(X(i),Y(v)));c.stroke();c.fillStyle='#7b91a8';c.textAlign='left';c.fillText('r / rₛ = 1',p.l,h-5);c.textAlign='right';c.fillText('5',w-p.r,h-5);}
 function resize(){renderAll();blackHoleDiagnostic();drawHypothesisModules();}
-ids.forEach(id=>$(id).addEventListener('input',()=>{syncLabels();if(id==='mass')blackHoleDiagnostic();$('runStatus').textContent='Parameter geändert';$('runNote').textContent='Klicke auf „Neu berechnen“, um die Zeitreihe mit den neuen Werten zu integrieren.';}));
-$('branch').addEventListener('change',()=>{$('runStatus').textContent='Anfangszweig geändert';$('runNote').textContent='Klicke auf „Neu berechnen“, um den gewählten Expansions- oder Kontraktionszweig zu verwenden.';});
+ids.forEach(id=>$(id).addEventListener('input',()=>{syncLabels();if(id==='mass')blackHoleDiagnostic();$('runStatus').textContent='Parameter geändert';$('runNote').textContent='Klicke auf „Recalculate“, um die Zeitreihe mit den neuen Werten zu integrieren.';}));
+$('branch').addEventListener('change',()=>{$('runStatus').textContent='Initial branch geändert';$('runNote').textContent='Klicke auf „Recalculate“, um den gewählten Expansions- oder Kontraktionszweig zu verwenden.';});
 $('bhMass').addEventListener('input',()=>{syncLabels();blackHoleDiagnostic();});$('gbCoupling').addEventListener('input',()=>{syncLabels();blackHoleDiagnostic();});
 $('lcdmH0').addEventListener('input',()=>{syncLabels();buildComparison();renderAll();});
 $('lcdmOm').addEventListener('input',()=>{syncLabels();buildComparison();renderAll();});
-$('lcdmReset').addEventListener('click',()=>{$('lcdmH0').value='67.4';$('lcdmOm').value='0.315';syncLabels();buildComparison();renderAll();showToast('Planck-2018-Referenz wiederhergestellt.');});
-$('spaceSpin').addEventListener('click',()=>{spaceSpin=!spaceSpin;$('spaceSpin').textContent=spaceSpin?'⟳ Auto-Rotation: An':'⟳ Auto-Rotation: Aus';if(spaceSpin){const spin=()=>{if(!spaceSpin)return;spaceYaw+=.003;drawSpace3D();spaceSpinRaf=requestAnimationFrame(spin);};cancelAnimationFrame(spaceSpinRaf);spaceSpinRaf=requestAnimationFrame(spin);}else cancelAnimationFrame(spaceSpinRaf);});
+$('lcdmReset').addEventListener('click',()=>{$('lcdmH0').value='67.4';$('lcdmOm').value='0.315';syncLabels();buildComparison();renderAll();showToast('Planck-2018-Reference wiederhergestellt.');});
+$('spaceSpin').addEventListener('click',()=>{spaceSpin=!spaceSpin;$('spaceSpin').textContent=spaceSpin?'⟳ Auto-rotate: On':'⟳ Auto-rotate: Off';if(spaceSpin){const spin=()=>{if(!spaceSpin)return;spaceYaw+=.003;drawSpace3D();spaceSpinRaf=requestAnimationFrame(spin);};cancelAnimationFrame(spaceSpinRaf);spaceSpinRaf=requestAnimationFrame(spin);}else cancelAnimationFrame(spaceSpinRaf);});
 $('spaceReset').addEventListener('click',()=>{spaceYaw=-.62;spacePitch=.48;drawSpace3D();});
 const spaceCanvas=$('space3dCanvas');
 spaceCanvas.addEventListener('pointerdown',e=>{spaceDragging=true;spaceLast={x:e.clientX,y:e.clientY};spaceCanvas.classList.add('dragging');spaceCanvas.setPointerCapture(e.pointerId);});
