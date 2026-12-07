@@ -1090,5 +1090,227 @@ window.addEventListener('resize',()=>{clearTimeout(resize.timer);resize.timer=se
 syncLabels();setMode('gr');blackHoleDiagnostic();initHypothesisModules();
 })();
 </script>
+
+<script type="module">
+(async function(){
+'use strict';
+const $=id=>document.getElementById(id),canvas=$('universeCanvas');
+if(!canvas)return;
+const load=$('universeLoadMessage'),txt=(id,v)=>{const e=$(id);if(e)e.textContent=v;};
+try{
+ const T=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
+ const scene=new T.Scene();scene.background=new T.Color(0x030811);scene.fog=new T.FogExp2(0x030811,.0019);
+ const camera=new T.PerspectiveCamera(54,1,.1,450);
+ const renderer=new T.WebGLRenderer({canvas:canvas,antialias:true,powerPreference:'high-performance'});
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.7));renderer.outputColorSpace=T.SRGBColorSpace;
+ scene.add(new T.AmbientLight(0x7187a8,.8));
+ const key=new T.PointLight(0x9bcfff,2.4,90);key.position.set(-12,18,16);scene.add(key);
+ const gold=new T.PointLight(0xffb875,1.1,65);gold.position.set(15,-4,-10);scene.add(gold);
+ const root=new T.Group();scene.add(root);
+ const bodies=[],pickers=[],orbits=[];
+ let playing=true,auto=false,simTime=0,cosmicTime=0,elapsed=0,transferProgress=0,transferActive=false,transferDone=false,quantumPulse=0;
+ let yaw=.62,pitch=1.06,camRadius=48,dragging=false,downX=0,downY=0,lastX=0,lastY=0,moved=false,lastFrame=0;
+ let soundSpeed=1,fieldStrength=.55,microMass=Math.pow(10,.2),transferFraction=.8,cyclePeriod=30,cosmology='lcdm';
+ const features={superfluid:true,sonic:true,portal:true,expansion:true,accretion:true};
+ const rand=(()=>{let seed=928374;return()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};})();
+ const gaussian=()=>Math.sqrt(-2*Math.log(Math.max(1e-8,rand())))*Math.cos(2*Math.PI*rand());
+ function label(text,color,size){
+  const c=document.createElement('canvas');c.width=512;c.height=100;const x=c.getContext('2d);
+  x.font='800 30px system-ui';x.textAlign='center';x.textBaseline='middle';x.shadowColor=color;x.shadowBlur=14;x.fillStyle=color;x.fillText(text,256,50);
+  const texture=new T.CanvasTexture(c);texture.colorSpace=T.SRGBColorSpace;
+  const s=new T.Sprite(new T.SpriteMaterial({map:texture,transparent:true,depthWrite:false}));s.scale.set(size,size*.195,1);return s;
+ }
+ function makeBH(parent,name,color){
+  const g=new T.Group();parent.add(g);
+  g.add(new T.Mesh(new T.SphereGeometry(.58,32,24),new T.MeshBasicMaterial({color:0x010207})));
+  g.add(new T.Mesh(new T.SphereGeometry(.63,32,20),new T.MeshBasicMaterial({color:0x1c3147,wireframe:true,transparent:true,opacity:.24})));
+  const disk=new T.Mesh(new T.RingGeometry(.8,1.68,112),new T.MeshBasicMaterial({color:color,side:T.DoubleSide,transparent:true,opacity:.69,depthWrite:false}));disk.rotation.x=-Math.PI/2;g.add(disk);
+  const inner=new T.Mesh(new T.TorusGeometry(.91,.065,8,96),new T.MeshBasicMaterial({color:0xffe2b2,transparent:true,opacity:.86}));inner.rotation.x=-Math.PI/2;g.add(inner);
+  const outer=new T.Mesh(new T.TorusGeometry(1.72,.035,7,96),new T.MeshBasicMaterial({color:color,transparent:true,opacity:.62}));outer.rotation.x=-Math.PI/2;g.add(outer);
+  const corona=new T.Mesh(new T.SphereGeometry(2,24,18),new T.MeshBasicMaterial({color:color,wireframe:true,transparent:true,opacity:.09,depthWrite:false}));g.add(corona);
+  const sonic=new T.Mesh(new T.SphereGeometry(1,40,28),new T.MeshBasicMaterial({color:0x6be0e6,wireframe:true,transparent:true,opacity:.22,depthWrite:false}));g.add(sonic);
+  const picker=new T.Mesh(new T.SphereGeometry(2.7,16,12),new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));picker.userData.selectName=name;g.add(picker);pickers.push(picker);
+  const tag=label(name.toUpperCase(),'#e8c994',7);tag.position.set(0,3.2,0);g.add(tag);
+  return {group:g,disk:disk,inner:inner,outer:outer,sonic:sonic,corona:corona};
+ }
+ function makeGalaxy(c){
+  const group=new T.Group();root.add(group);const n=c.count||3000,pos=new Float32Array(n*3),cols=new Float32Array(n*3),base=new T.Color(c.color);
+  for(let i=0;i<n;i++){
+   const arm=Math.floor(rand()*4),r=Math.sqrt(rand())*c.radius,a=arm*Math.PI/2+r*.82+gaussian()*.12;
+   pos[i*3]=Math.cos(a)*r+gaussian()*.13;pos[i*3+1]=gaussian()*.17*(1-r/c.radius);pos[i*3+2]=Math.sin(a)*r+gaussian()*.13;
+   const co=base.clone().lerp(new T.Color(0xffd7a0),Math.max(0,1-r/c.radius)*.44).multiplyScalar(.72+rand()*.45);
+   cols[i*3]=co.r;cols[i*3+1]=co.g;cols[i*3+2]=co.b;
+  }
+  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(pos,3));geo.setAttribute('color',new T.BufferAttribute(cols,3));
+  group.add(new T.Points(geo,new T.PointsMaterial({size:c.pointSize||.13,vertexColors:true,transparent:true,opacity:.92,sizeAttenuation:true,depthWrite:false,blending:T.AdditiveBlending})));
+  const core=new T.Mesh(new T.SphereGeometry(.95*c.scale,28,20),new T.MeshBasicMaterial({color:0xffd9a1,transparent:true,opacity:.13}));core.scale.set(1,.48,1);group.add(core);
+  const bh=makeBH(group,c.name+' · central black hole',c.diskColor);
+  const tag=label(c.name.toUpperCase(),c.labelColor||'#cceaff',8.5*c.scale);tag.position.set(0,4.7*c.scale,0);group.add(tag);
+  const body={name:c.name,mass:c.mass,group:group,bh:bh,pos:new T.Vector3(...c.position),vel:new T.Vector3(...c.velocity),spin:c.spin};
+  group.scale.setScalar(c.scale);bodies.push(body);return body;
+ }
+ const gA=makeGalaxy({name:'Milky Way analogue',mass:9,scale:1,radius:7.7,count:3800,color:0x9acfff,diskColor:0xe9a36b,labelColor:'#c6eaff',pointSize:.135,position:[-10,0,0],velocity:[.012,0,.035],spin:.055});
+ const gB=makeGalaxy({name:'Andromeda analogue',mass:7,scale:.88,radius:7.3,count:3300,color:0xffc28e,diskColor:0xffc18a,labelColor:'#ffdfb6',pointSize:.13,position:[14,1,-8],velocity:[-.07,0,.025],spin:-.043});
+ const gC=makeGalaxy({name:'Dwarf galaxy',mass:2.5,scale:.53,radius:5.7,count:1800,color:0xc2a5ff,diskColor:0xbba0ff,labelColor:'#d8c9ff',pointSize:.12,position:[-24,-4,14],velocity:[.04,.015,-.04],spin:.075});
+ function addOrbitCloud(body,n){
+  const pos=new Float32Array(n*3),items=[];
+  for(let i=0;i<n;i++){const r=2.2+rand()*5.6,a=rand()*Math.PI*2,incl=(rand()-.5)*.16,p=new T.Vector3(Math.cos(a)*r,incl*r,Math.sin(a)*r),v=new T.Vector3(-Math.sin(a)*Math.sqrt(1.1/r),gaussian()*.008,Math.cos(a)*Math.sqrt(1.1/r));pos[i*3]=p.x;pos[i*3+1]=p.y;pos[i*3+2]=p.z;items.push({p:p,v:v});}
+  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(pos,3).setUsage(T.DynamicDrawUsage));
+  body.group.add(new T.Points(geo,new T.PointsMaterial({color:0xd9ecff,size:.075,transparent:true,opacity:.86,sizeAttenuation:true,depthWrite:false})));orbits.push({items:items,geometry:geo});
+ }
+ addOrbitCloud(gA,64);
+ const starPos=new Float32Array(5000*3),starCol=new Float32Array(5000*3);
+ for(let i=0;i<5000;i++){const u=rand()*2-1,a=rand()*Math.PI*2,r=62+rand()*135,s=Math.sqrt(1-u*u),c=new T.Color().setHSL(.55+rand()*.12,.24,.55+rand()*.35);starPos.set([r*s*Math.cos(a),r*u,r*s*Math.sin(a)],i*3);starCol.set([c.r,c.g,c.b],i*3);}
+ const starGeo=new T.BufferGeometry();starGeo.setAttribute('position',new T.BufferAttribute(starPos,3));starGeo.setAttribute('color',new T.BufferAttribute(starCol,3));
+ scene.add(new T.Points(starGeo,new T.PointsMaterial({size:.22,vertexColors:true,transparent:true,opacity:.78,sizeAttenuation:true,depthWrite:false})));
+ const deep=new T.Group();scene.add(deep);const deepObjects=[];
+ for(let i=0;i<90;i++){const u=rand()*2-1,a=rand()*Math.PI*2,r=43+rand()*32,s=Math.sqrt(1-u*u),base=new T.Vector3(r*s*Math.cos(a),r*u,r*s*Math.sin(a)),co=new T.Color().setHSL(.52+rand()*.27,.55,.55),mesh=new T.Mesh(new T.SphereGeometry(.10+rand()*.13,7,6),new T.MeshBasicMaterial({color:co,transparent:true,opacity:.8}));deep.add(mesh);deepObjects.push({mesh:mesh,base:base});}
+ const fieldGeo=new T.PlaneGeometry(23,23,56,56),fieldPos=fieldGeo.attributes.position;
+ for(let i=0;i<fieldPos.count;i++){const x=fieldPos.getX(i),z=fieldPos.getY(i);fieldPos.setXYZ(i,x,-.78,z);}
+ const fieldMat=new T.MeshBasicMaterial({color:0x57dbe1,wireframe:true,transparent:true,opacity:.22,depthWrite:false,side:T.DoubleSide});
+ const field=new T.Mesh(fieldGeo,fieldMat);gA.group.add(field);
+ const portal=new T.Group();portal.position.set(0,1,29);scene.add(portal);
+ portal.add(new T.Mesh(new T.SphereGeometry(1.15,32,24),new T.MeshBasicMaterial({color:0xf5a1d2,transparent:true,opacity:.2})));
+ const portalRing=new T.Mesh(new T.TorusGeometry(3,.13,16,96),new T.MeshBasicMaterial({color:0xf38bbd,transparent:true,opacity:.9}));portal.add(portalRing);
+ const portalRing2=new T.Mesh(new T.TorusGeometry(3.55,.035,8,96),new T.MeshBasicMaterial({color:0x9e8aff,transparent:true,opacity:.62}));portalRing2.rotation.x=.22;portal.add(portalRing2);
+ const plabel=label('WHITE-HOLE SECTOR · MANIFOLD B','#f4b4d7',12);plabel.position.set(0,4.8,0);portal.add(plabel);
+ const bridgeGeo=new T.BufferGeometry(),bridgePos=new Float32Array(80*3);bridgeGeo.setAttribute('position',new T.BufferAttribute(bridgePos,3).setUsage(T.DynamicDrawUsage));
+ const bridge=new T.Line(bridgeGeo,new T.LineBasicMaterial({color:0xf2a4d0,transparent:true,opacity:.36}));scene.add(bridge);
+ const transferCount=38,transferGeo=new T.BufferGeometry(),transferPos=new Float32Array(transferCount*3);
+ transferGeo.setAttribute('position',new T.BufferAttribute(transferPos,3).setUsage(T.DynamicDrawUsage));
+ const transferPts=new T.Points(transferGeo,new T.PointsMaterial({color:0xffd0ed,size:.18,transparent:true,opacity:.95,depthWrite:false,blending:T.AdditiveBlending}));scene.add(transferPts);
+ const micro=new T.Group();micro.position.set(-6,7,1);scene.add(micro);
+ micro.add(new T.Mesh(new T.SphereGeometry(.34,24,18),new T.MeshBasicMaterial({color:0x02030a})));
+ const microRing=new T.Mesh(new T.TorusGeometry(.55,.055,8,64),new T.MeshBasicMaterial({color:0xf6bd65,transparent:true,opacity:.8}));microRing.rotation.x=-Math.PI/2;micro.add(microRing);
+ const microTag=label('PLANCK TOY OBJECT','#f6bd65',6.5);microTag.position.set(0,1.1,0);micro.add(microTag);
+ const pulseN=120,pulsePos=new Float32Array(pulseN*3),pulseVel=[];
+ for(let i=0;i<pulseN;i++){pulsePos.set([-6,7,1],i*3);pulseVel.push(new T.Vector3(gaussian(),gaussian(),gaussian()).normalize().multiplyScalar(.8+rand()*2.2));}
+ const pulseGeo=new T.BufferGeometry();pulseGeo.setAttribute('position',new T.BufferAttribute(pulsePos,3).setUsage(T.DynamicDrawUsage));
+ const pulse=new T.Points(pulseGeo,new T.PointsMaterial({color:0xffd28a,size:.12,transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending}));scene.add(pulse);
+ const axisGeo=new T.BufferGeometry().setFromPoints([new T.Vector3(-40,0,0),new T.Vector3(40,0,0),new T.Vector3(0,0,-40),new T.Vector3(0,0,40)]);
+ scene.add(new T.LineSegments(axisGeo,new T.LineBasicMaterial({color:0x38536b,transparent:true,opacity:.22})));
+ const target=new T.Vector3(-3,0,8);
+ function updateCamera(){pitch=Math.max(.12,Math.min(1.48,pitch));camera.position.set(target.x+camRadius*Math.sin(pitch)*Math.sin(yaw),target.y+camRadius*Math.cos(pitch),target.z+camRadius*Math.sin(pitch)*Math.cos(yaw));camera.lookAt(target);}
+ updateCamera();
+ function resize(){const r=canvas.getBoundingClientRect(),w=Math.max(1,r.width),h=Math.max(1,r.height);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+ const observer=new ResizeObserver(resize);observer.observe(canvas.parentElement);resize();
+ canvas.addEventListener('pointerdown',e=>{dragging=true;moved=false;downX=lastX=e.clientX;downY=lastY=e.clientY;canvas.setPointerCapture(e.pointerId);});
+ canvas.addEventListener('pointermove',e=>{if(!dragging)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;if(Math.abs(e.clientX-downX)+Math.abs(e.clientY-downY)>4)moved=true;yaw-=dx*.006;pitch=Math.max(.12,Math.min(1.48,pitch+dy*.005));updateCamera();});
+ const endDrag=()=>{dragging=false;};canvas.addEventListener('pointerup',endDrag);canvas.addEventListener('pointercancel',endDrag);canvas.addEventListener('lostpointercapture',endDrag);
+ canvas.addEventListener('wheel',e=>{e.preventDefault();camRadius=Math.max(15,Math.min(145,camRadius*Math.exp(e.deltaY*.001)));updateCamera();},{passive:false});
+ const ray=new T.Raycaster(),pointer=new T.Vector2();
+ canvas.addEventListener('click',e=>{if(moved)return;const r=canvas.getBoundingClientRect();pointer.set(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(pointer,camera);const hits=ray.intersectObjects(pickers,false);if(hits.length){txt('universeSelected',hits[0].object.userData.selectName.toUpperCase());txt('universeInfo','Selected compact object · visual horizon radius = 1 unit');}});
+ function accel(){
+  const a=bodies.map(()=>new T.Vector3()),G=.8,soft=2;
+  for(let i=0;i<bodies.length;i++)for(let j=i+1;j<bodies.length;j++){const d=bodies[j].pos.clone().sub(bodies[i].pos),inv=1/Math.pow(d.lengthSq()+soft*soft,1.5);a[i].addScaledVector(d,G*bodies[j].mass*inv);a[j].addScaledVector(d,-G*bodies[i].mass*inv);}
+  return a;
+ }
+ function gravity(dt){
+  const n=Math.max(1,Math.min(8,Math.ceil(dt/.018))),step=dt/n;
+  for(let s=0;s<n;s++){const a0=accel();bodies.forEach((b,i)=>b.pos.addScaledVector(b.vel,step).addScaledVector(a0[i],.5*step*step));const a1=accel();bodies.forEach((b,i)=>b.vel.addScaledVector(a0[i].add(a1[i]),.5*step));}
+  bodies.forEach(b=>b.group.position.copy(b.pos));
+ }
+ function orbitStep(dt){
+  for(const system of orbits){const n=Math.max(1,Math.min(8,Math.ceil(dt/.012))),step=dt/n;
+   for(let s=0;s<n;s++)for(const p of system.items){const a=p.p.clone().multiplyScalar(-1.1/Math.pow(p.p.lengthSq()+.09,1.5));p.p.addScaledVector(p.v,step).addScaledVector(a,.5*step*step);const b=p.p.clone().multiplyScalar(-1.1/Math.pow(p.p.lengthSq()+.09,1.5));p.v.addScaledVector(a.add(b),.5*step);}
+   const attr=system.geometry.attributes.position;system.items.forEach((p,i)=>attr.setXYZ(i,p.p.x,p.p.y,p.p.z));attr.needsUpdate=true;
+  }
+ }
+ function updateField(t){
+  if(!features.superfluid){field.visible=false;return;}field.visible=true;fieldMat.opacity=.08+fieldStrength*.25;
+  const a=fieldGeo.attributes.position;for(let i=0;i<a.count;i++){const x=a.getX(i),z=a.getZ(i),r=Math.hypot(x,z);a.setY(i,-.78+Math.sin(r*1.17-t*2.15)*Math.exp(-r/13)*fieldStrength*.68);}a.needsUpdate=true;
+ }
+ function scaleFactor(t){
+  if(cosmology==='cyclic'){const min=.35,max=2-min,theta=2*Math.PI*t/cyclePeriod+Math.PI/2;return min+(max-min)*(1-Math.cos(theta))/2;}
+  const H=.0674,om=.315,ol=1-om,age=2/(3*H*Math.sqrt(ol))*Math.asinh(Math.sqrt(ol/om)),x=1.5*H*Math.sqrt(ol)*(age+t),sh=x>40?Math.exp(x)/2:Math.sinh(x);
+  return Math.min(3.1,Math.pow(Math.sqrt(om/ol)*sh,2/3));
+ }
+ function updateDeep(t){const a=scaleFactor(t);deepObjects.forEach(o=>o.mesh.position.copy(o.base).multiplyScalar(a));txt('uStatScale',a.toFixed(3));}
+ function updateSonic(){const r=1/(soundSpeed*soundSpeed);gA.bh.sonic.visible=features.sonic;gA.bh.sonic.scale.setScalar(r);txt('uStatHorizon',r.toFixed(2));}
+ function feature(id,key,on){
+  features[key]=on;const e=$(id);e.classList.toggle('active',on);e.setAttribute('aria-pressed',String(on));e.querySelector('i').textContent=on?'ON':'OFF';
+  if(key==='sonic')updateSonic();if(key==='portal'){portal.visible=on;bridge.visible=on;transferPts.visible=on;}
+  if(key==='expansion')deep.visible=on;if(key==='accretion')bodies.forEach(b=>{b.bh.disk.visible=on;b.bh.inner.visible=on;b.bh.outer.visible=on;});
+  if(key==='superfluid')field.visible=on;
+ }
+ function updateBridge(){
+  const start=gA.pos.clone(),end=portal.position.clone(),curve=new T.CatmullRomCurve3([start,start.clone().lerp(end,.28).add(new T.Vector3(0,8,0)),start.clone().lerp(end,.68).add(new T.Vector3(0,-5,0)),end]);
+  const pts=curve.getPoints(79),attr=bridgeGeo.attributes.position;pts.forEach((p,i)=>attr.setXYZ(i,p.x,p.y,p.z));attr.needsUpdate=true;
+  if(transferActive||transferProgress>0){const p=transferGeo.attributes.position;for(let i=0;i<transferCount;i++){const q=curve.getPoint((transferProgress+i/transferCount*.22)%1);p.setXYZ(i,q.x,q.y,q.z);}p.needsUpdate=true;}
+ }
+ function updateTransfer(dt){
+  if(transferActive){transferProgress+=dt/5;if(transferProgress>=1){transferProgress=1;transferActive=false;transferDone=true;}}
+  const moved=transferFraction*(transferDone?1:transferProgress);txt('uTransferStatus','Sector A: '+(100-moved*100).toFixed(1)+'% · Sector B: '+(moved*100).toFixed(1)+'%');txt('uStatTransfer',(moved*100).toFixed(0)+'%');
+  transferPts.visible=features.portal&&(transferActive||transferProgress>0);updateBridge();
+ }
+ function quantumStep(dt){
+  if(quantumPulse<=0){pulse.material.opacity=0;return;}quantumPulse=Math.max(0,quantumPulse-dt*.42);const a=pulseGeo.attributes.position;
+  for(let i=0;i<pulseN;i++){const v=pulseVel[i],s=(1.15-quantumPulse)*2.8;a.setXYZ(i,-6+v.x*s,7+v.y*s,1+v.z*s);}a.needsUpdate=true;pulse.material.opacity=Math.min(.95,quantumPulse*1.7);microRing.scale.setScalar(1+Math.sin(elapsed*7)*.12);
+ }
+ function updateStats(){txt('uStatTime',simTime.toFixed(2)+' u');txt('uStatGalaxies',String(bodies.length));txt('uStatStars','64');}
+ function reset(){
+  const s=$('universeScenario').value;
+  const cfg=s==='approach'?[[[-10,0,0],[.018,0,.02]],[[11.5,1,-4],[-.17,0,.015]],[[-24,-4,14],[.04,.015,-.04]]]:
+   s==='flyby'?[[[-10,0,0],[.015,0,.01]],[[20,0,-8],[-.12,0,.14]],[[-24,-4,14],[.04,.015,-.04]]]:
+   [[-10,0,0],[.012,0,.035], [14,1,-8],[-.07,0,.025],[-24,-4,14],[.04,.015,-.04]];
+  if(s==='cluster'){bodies[0].pos.set(-10,0,0);bodies[0].vel.set(.012,0,.035);bodies[1].pos.set(14,1,-8);bodies[1].vel.set(-.07,0,.025);bodies[2].pos.set(-24,-4,14);bodies[2].vel.set(.04,.015,-.04);}
+  else bodies.forEach((b,i)=>{b.pos.set(...cfg[i][0]);b.vel.set(...cfg[i][1]);});
+  bodies.forEach(b=>{b.group.position.copy(b.pos);b.group.rotation.set(0,0,0);});
+  simTime=0;cosmicTime=0;transferProgress=0;transferActive=false;transferDone=false;quantumPulse=0;
+  txt('universeSelected','MILKY WAY ANALOGUE');txt('universeInfo','Central galaxy · select a black hole or galaxy to inspect');updateTransfer(0);updateDeep(0);updateStats();
+ }
+ function triggerPlanck(){
+  const threshold=Math.pow(.75,.25);
+  if(microMass>threshold){txt('uPlanckStatus','Not triggered: mass is above the chosen threshold ('+threshold.toFixed(3)+' mₚ).');return;}
+  quantumPulse=1;txt('uPlanckStatus','Toy threshold crossed · illustrative conversion flash only.');
+  microRing.material.color.setHex(0xfff0b5);setTimeout(()=>microRing.material.color.setHex(0xf6bd65),1500);
+ }
+ function transfer(){
+  if(!features.portal){txt('uTransferStatus','Enable the white-hole sector first.');return;}
+  if(transferActive){transferActive=false;txt('uTransferStatus','Transfer paused at '+Math.round(transferProgress*100)+'%.');return;}
+  if(transferDone){transferProgress=0;transferDone=false;}transferActive=true;txt('uTransferStatus','Toy transfer in progress · budget conserved by construction.');
+ }
+ function labels(){
+  txt('universeSpeedValue',Number($('universeSpeed').value).toFixed(1)+'×');
+  txt('uFieldStrengthVal',Number($('uFieldStrength').value).toFixed(2));txt('uSoundSpeedVal',Number($('uSoundSpeed').value).toFixed(2));
+  txt('uMicroMassVal',Number($('uMicroMass').value).toFixed(2));txt('uTransferFractionVal',Number($('uTransferFraction').value)+'%');txt('uCyclePeriodVal',Number($('uCyclePeriod').value)+' Gyr');
+ }
+ $('universePlay').addEventListener('click',()=>{playing=!playing;$('universePlay').textContent=playing?'Ⅱ Pause simulation':'▶ Resume simulation';txt('universeStatus',playing?'LIVE · SIMULATION RUNNING':'PAUSED · WORLD FROZEN');});
+ $('universeReset').addEventListener('click',reset);$('universeScenario').addEventListener('change',reset);
+ $('universeAuto').addEventListener('click',()=>{auto=!auto;$('universeAuto').textContent=auto?'⟳ Auto orbit: On':'⟳ Auto orbit: Off';});
+ $('universeFullscreen').addEventListener('click',()=>{const el=$('universeViewport');if(!document.fullscreenElement&&el.requestFullscreen)el.requestFullscreen();else if(document.exitFullscreen)document.exitFullscreen();});
+ $('universeSpeed').addEventListener('input',labels);
+ $('uToggleSuperfluid').addEventListener('click',()=>feature('uToggleSuperfluid','superfluid',!features.superfluid));
+ $('uToggleSonic').addEventListener('click',()=>feature('uToggleSonic','sonic',!features.sonic));
+ $('uTogglePortal').addEventListener('click',()=>feature('uTogglePortal','portal',!features.portal));
+ $('uToggleExpansion').addEventListener('click',()=>feature('uToggleExpansion','expansion',!features.expansion));
+ $('uFieldStrength').addEventListener('input',()=>{fieldStrength=Number($('uFieldStrength').value);labels();});
+ $('uSoundSpeed').addEventListener('input',()=>{soundSpeed=Number($('uSoundSpeed').value);labels();updateSonic();});
+ $('uMicroMass').addEventListener('input',()=>{microMass=Math.pow(10,Number($('uMicroMass').value));labels();txt('uPlanckStatus',microMass<=Math.pow(.75,.25)?'Toy threshold available · trigger the event to visualise it.':'Micro black-hole test object is above the toy threshold.');});
+ $('uTriggerPlanck').addEventListener('click',triggerPlanck);
+ $('uTransferFraction').addEventListener('input',()=>{transferFraction=Number($('uTransferFraction').value)/100;labels();txt('uTransferStatus','Configured transfer: '+Math.round(transferFraction*100)+'% of the toy energy budget.');});
+ $('uTransferGo').addEventListener('click',transfer);
+ $('uCosmology').addEventListener('change',()=>{cosmology=$('uCosmology').value;});
+ $('uCyclePeriod').addEventListener('input',()=>{cyclePeriod=Number($('uCyclePeriod').value);labels();});
+ labels();updateSonic();updateBridge();updateDeep(0);updateStats();load.style.display='none';txt('universeStatus','LIVE · WEBGL 3D READY');
+ txt('universeInfo','Three interacting galaxy systems · softened Newtonian gravity');
+ function frame(now){
+  requestAnimationFrame(frame);const delta=Math.min(.05,(now-lastFrame)/1000||0);lastFrame=now;elapsed+=delta;
+  if(playing){const dt=delta*Number($('universeSpeed').value)*.2;simTime+=dt;cosmicTime+=dt*.32;gravity(dt);orbitStep(dt);bodies.forEach(b=>b.group.rotation.y+=dt*b.spin);updateTransfer(dt);}
+  else if(transferActive)updateTransfer(delta*.1);
+  if(auto&&!dragging){yaw+=delta*.08;updateCamera();}
+  updateField(elapsed);quantumStep(delta);updateDeep(cosmicTime);gA.bh.disk.rotation.z+=delta*.18;gB.bh.disk.rotation.z-=delta*.14;gC.bh.disk.rotation.z+=delta*.2;
+  portalRing.rotation.z+=delta*.15;portalRing2.rotation.y+=delta*.22;portal.children[0].scale.setScalar(1+.05*Math.sin(elapsed*1.8));micro.rotation.y+=delta*.24;
+  updateStats();renderer.render(scene,camera);
+ }
+ requestAnimationFrame(frame);window.addEventListener('resize',resize);
+}catch(err){
+ console.error('Universe Sandbox initialisation failed:',err);
+ load.textContent='The 3D engine could not be loaded. Check your internet connection and reload. '+(err&&err.message?err.message:'WebGL unavailable');
+ txt('universeStatus','3D ENGINE UNAVAILABLE');
+}
+})();
+</script>
+
 </body>
 </html>
