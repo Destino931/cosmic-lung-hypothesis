@@ -1529,7 +1529,7 @@ try{
   if(document.getElementById('tab-sandbox')?.hidden){stopFrame();return;}
   frameHandle=requestAnimationFrame(frame);
   const delta=Math.min(.05,(now-lastFrame)/1000||0);lastFrame=now;elapsed+=delta;
-  if(playing){const dt=delta*Number($('universeSpeed').value)*.2;simTime+=dt;cosmicTime+=dt*.32;gravity(dt);stellarAccumulator+=dt;if(stellarAccumulator>=.033){stellarStep(Math.min(stellarAccumulator,.05));stellarAccumulator=0;}orbitStep(dt);bodies.forEach(b=>b.group.rotation.y+=dt*b.spin);updateTransfer(dt);}
+  if(playing){const dt=delta*Number($('universeSpeed').value)*.2;simTime+=dt;cosmicTime+=dt*.32;gravity(dt);stellarAccumulator+=dt;if(stellarAccumulator>=.01){stellarStep(Math.min(stellarAccumulator,.05));stellarAccumulator=0;}orbitStep(dt);bodies.forEach(b=>b.group.rotation.y+=dt*b.spin);updateTransfer(dt);}
   else if(transferActive)updateTransfer(delta*.1);
   if(auto&&!dragging){yaw+=delta*.08;updateCamera();}
   if(++fieldCounter%3===0)updateField(elapsed);quantumStep(delta);updateDeep(cosmicTime);gA.bh.disk.rotation.z+=delta*.18;gB.bh.disk.rotation.z-=delta*.14;gC.bh.disk.rotation.z+=delta*.2;
