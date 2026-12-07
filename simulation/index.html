@@ -1181,6 +1181,8 @@ try{
  }
  const stellarGeo=new T.BufferGeometry();stellarGeo.setAttribute('position',new T.BufferAttribute(stellarPos,3).setUsage(T.DynamicDrawUsage));stellarGeo.setAttribute('color',new T.BufferAttribute(stellarColor,3));
  const stellarField=new T.Points(stellarGeo,new T.PointsMaterial({size:.105,vertexColors:true,transparent:true,opacity:.94,sizeAttenuation:true,depthWrite:false,blending:T.AdditiveBlending}));root.add(stellarField);
+ const initialStellarPos=stellarPos.slice(),initialStellarVel=stellarVel.slice();
+ const allGalaxyBodies=bodies.slice();allGalaxyBodies.forEach(b=>{b.baseMass=b.mass;b.baseScale=b.group.scale.x;});
  let mergerCount=0,encounterText='No close encounter',evoSteps=0;
  const starAccel=(x,y,z)=>{
   let ax=0,ay=0,az=0;const G=.8,soft=1.55;
@@ -1312,6 +1314,9 @@ try{
  }
  function updateStats(){txt('uStatTime',simTime.toFixed(2)+' u');txt('uStatGalaxies',String(bodies.length));txt('uStatStars',String(stellarCount+64));txt('evoStarCount',String(stellarCount));txt('evoTime',simTime.toFixed(2)+' model units');txt('evoStepNote',''+evoSteps.toLocaleString('en-US')+' leapfrog substeps · '+bodies.length+' live galaxy centres');}
  function reset(){
+  bodies.splice(0,bodies.length,...allGalaxyBodies);
+  allGalaxyBodies.forEach(b=>{if(b.group.parent!==root)root.attach(b.group);b.mass=b.baseMass;b.group.scale.setScalar(b.baseScale);});
+  stellarPos.set(initialStellarPos);stellarVel.set(initialStellarVel);stellarGeo.attributes.position.needsUpdate=true;
   const s=$('universeScenario').value;
   const cfg=s==='approach'?[[[-10,0,0],[.018,0,.02]],[[11.5,1,-4],[-.17,0,.015]],[[-24,-4,14],[.04,.015,-.04]]]:
    s==='flyby'?[[[-10,0,0],[.015,0,.01]],[[20,0,-8],[-.12,0,.14]],[[-24,-4,14],[.04,.015,-.04]]]:
